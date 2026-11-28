@@ -44,6 +44,15 @@ class SpreadBuilder:
         C = lambda v: round(v / W * 100, 4)      # cqw (cỡ chữ, chiều cao dòng)
         items = []   # (nửa trang, y, html)
 
+        # thứ tự vẽ của PDF cho ảnh + mảng màu -> z-index (mảng màu có thể phủ lên ảnh giấy, vd trang tên chương)
+        log = page.get_bboxlog()
+        img_pi = [i for i, (t, _) in enumerate(log) if t in ('fill-image', 'fill-imgmask')]
+        paths = [(i, r) for i, (t, r) in enumerate(log) if t == 'fill-path']
+        infos = page.get_image_info(xrefs=True)
+        if len(img_pi) != len(infos):
+            img_pi = list(range(len(infos)))
+        fills = []
+
         # mảng màu lớn (nền trang mở chương...)
         for d in page.get_drawings():
             fill, r = d.get('fill'), d['rect']
@@ -53,11 +62,18 @@ class SpreadBuilder:
                 continue
             rgb = '#%02x%02x%02x' % tuple(round(c * 255) for c in fill)
             op = d.get('fill_opacity', 1) or 1
-            items.append((0, -1, f'<div class="sp-el sp-fill" style="--x:{X(r.x0)};--y:{Y(r.y0)};--w:{X(r.width)};'
-                                 f'--h:{Y(r.height)};background:{rgb};opacity:{op:.3f}"></div>'))
+            pi = next((k for k, (i, b) in enumerate(paths) if max(abs(b[0] - r.x0), abs(b[1] - r.y0),
+                                                                   abs(b[2] - r.x1), abs(b[3] - r.y1)) < 1.5), None)
+            pi = paths.pop(pi)[0] if pi is not None else -1
+            fills.append((pi, f'<div class="sp-el sp-fill" style="--x:{X(r.x0)};--y:{Y(r.y0)};--w:{X(r.width)};'
+                              f'--h:{Y(r.height)};background:{rgb};opacity:{op:.3f};z-index:{{z}}"></div>'))
+        order = sorted(set([pi for pi, _ in fills] + img_pi))
+        rank = {pi: k + 1 for k, pi in enumerate(order)}   # < 100: chữ (.sp-ln z 100) luôn ở trên
+        for pi, h in fills:
+            items.append((0, -1, h.replace('{z}', str(rank[pi]))))
 
         # ảnh (thứ tự vẽ trong PDF = thứ tự chồng lớp)
-        for z, info in enumerate(page.get_image_info(xrefs=True)):
+        for z, info in enumerate(infos):
             p = self.by_xref.get(info['xref'])
             if not p or not p.get('pageimg'):
                 continue
@@ -92,7 +108,7 @@ class SpreadBuilder:
                 self.used.add('motion/' + at[0])
                 motion = f' data-motion="{self.img_url("motion/" + at[0])}" data-mrect="{at[1] / at[3]:.5f},{at[2] / at[3]:.5f}"'
             items.append((half, y0, f'<div class="sp-el sp-img{kind}"{motion} style="--x:{X(x0)};--y:{Y(y0)};--w:{X(x1 - x0)};'
-                                    f'--h:{Y(y1 - y0)};z-index:{z + 1}{rot}"><img src="{self.img_url(fn)}" width="{iw}" '
+                                    f'--h:{Y(y1 - y0)};z-index:{rank[img_pi[z]]}{rot}"><img src="{self.img_url(fn)}" width="{iw}" '
                                     f'height="{ih}" alt="" loading="lazy" decoding="async"{tf}></div>'))
 
         # chữ: từng dòng đúng vị trí; trên điện thoại các dòng nối lại thành đoạn

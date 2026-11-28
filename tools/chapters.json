@@ -4,17 +4,30 @@
     "title_en": "The Blacksmith of Wonderland",
     "tagline": "Ngươi thật sự muốn kết thúc ở đây sao?",
     "hero": "boar",
-    "pdf": "dan trang.pdf",
+    "pdf": "dan trang 2.pdf",
     "indd": "../dan trang/dan trang.indd",
     "docx_pattern": "../dan trang/Gã Thợ Rèn Ở Xứ Sở Thần Kỳ chương {n}.docx"
   },
   "chapters": [
     {
+      "n": "loi-mo-dau",
+      "label": "Mở đầu",
+      "title": "Lời Mở Đầu",
+      "title_en": "Foreword",
+      "page": 2,
+      "end": 3,
+      "bg": "#121416",
+      "accent": "#d8cdb8",
+      "published": true,
+      "docx": false,
+      "front": true
+    },
+    {
       "n": 0,
       "label": "Prologue",
       "title": "Dưới Những Tầng Rễ",
       "title_en": "Beneath the Roots",
-      "page": 2,
+      "page": 5,
       "bg": "#0b111c",
       "accent": "#9fb8d9",
       "published": true
@@ -24,7 +37,7 @@
       "label": "Chương 1",
       "title": "Khu Vườn Thường Xanh",
       "title_en": "The Evergreen Garden",
-      "page": 12,
+      "page": 17,
       "bg": "#0c1610",
       "accent": "#b7d38c",
       "published": true
@@ -34,7 +47,7 @@
       "label": "Chương 2",
       "title": "Thung Lũng Vọng Âm",
       "title_en": "The Valley of Echoes",
-      "page": 34,
+      "page": 40,
       "bg": "#17110b",
       "accent": "#d9a35b",
       "published": true
@@ -44,7 +57,7 @@
       "label": "Chương 3",
       "title": "Khoảng Trời Dưới Sâu",
       "title_en": "A Patch of Sky Below",
-      "page": 61,
+      "page": 70,
       "bg": "#08171a",
       "accent": "#82cfc4",
       "published": true
@@ -54,7 +67,7 @@
       "label": "Chương 4",
       "title": "Trưa Hè Thong Dong",
       "title_en": "A Leisurely Summer Noon",
-      "page": 80,
+      "page": 90,
       "bg": "#18140a",
       "accent": "#efc66a",
       "published": true
@@ -64,7 +77,7 @@
       "label": "Chương 5",
       "title": "Vòm Trời Khói Trắng",
       "title_en": "The White Veil Above",
-      "page": 107,
+      "page": 117,
       "bg": "#131519",
       "accent": "#e4dfd3",
       "published": true
@@ -74,7 +87,7 @@
       "label": "Chương 6",
       "title": "Mùa Đông Ửng Hồng",
       "title_en": "Winter’s Blush",
-      "page": 163,
+      "page": 173,
       "bg": "#191117",
       "accent": "#efb2c0",
       "published": true
@@ -84,7 +97,7 @@
       "label": "Chương 7",
       "title": "Khúc Hát Ru Của Đại Dương",
       "title_en": "The Ocean’s Lullaby",
-      "page": 205,
+      "page": 215,
       "bg": "#061322",
       "accent": "#72b8e6",
       "published": true
@@ -94,7 +107,7 @@
       "label": "Chương 8",
       "title": "Sợi Tơ Đáy Vực",
       "title_en": "The Silk Strand",
-      "page": 249,
+      "page": 259,
       "bg": "#0a0c14",
       "accent": "#b6a6ff",
       "published": true
@@ -102,9 +115,9 @@
     {
       "n": 9,
       "label": "Chương 9",
-      "title": "Đóa Hoa Thép Trên Đe Lạnh",
-      "title_en": "The Steel Flower on the Cold Anvil",
-      "page": 305,
+      "title": "Hồi Kết",
+      "title_en": "The End",
+      "page": 315,
       "bg": "#111315",
       "accent": "#ff8a4c",
       "published": true

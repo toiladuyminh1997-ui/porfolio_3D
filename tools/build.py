@@ -92,7 +92,29 @@ def para_html(p, bold_ok):
     return smart(re.sub(r'\s+', ' ', s).strip())
 
 
+def pdf_paras(ch):
+    """Chữ của phần không có .docx (Lời mở đầu): lấy thẳng các khối chữ của PDF theo thứ tự đọc,
+    bỏ tiêu đề và dòng chân trang (số trang + DWARF IN WONDERLAND)."""
+    import pymupdf
+    doc = pymupdf.open(os.path.normpath(os.path.join(WEB, BOOK['pdf'])))
+    nxt = [c['page'] for c in CFG['chapters'] if c['page'] > ch['page']]
+    last = ch.get("end", (min(nxt) - 1) if nxt else doc.page_count - 1)
+    blocks = []
+    for pno in range(ch['page'], last + 1):
+        h = doc[pno].rect.height
+        for x0, y0, x1, y1, text, _, typ in doc[pno].get_text('blocks'):
+            t = ' '.join(text.split())
+            if typ or not t or y0 > h * .92 or norm(t) in {norm(ch['title']), norm(ch['label'])}:
+                continue
+            blocks.append(((pno, 0 if (x0 + x1) / 2 < PAGE_W else 1, y0), t))
+    blocks.sort(key=lambda b: b[0])
+    out = [{'html': html.escape(smart(t)), 'n': norm(t)} for _, t in blocks]
+    return out, sum(len(t.split()) for _, t in blocks)
+
+
 def read_chapter(ch):
+    if ch.get('docx') is False:
+        return pdf_paras(ch)
     path = os.path.normpath(os.path.join(WEB, BOOK['docx_pattern'].format(n=ch['n'])))
     d = docx.Document(path)
     paras = [p for p in d.paragraphs if p.text.strip()]
@@ -150,7 +172,7 @@ def place_images(ch, paras, placements, anchors=None):
     for p in placements:
         if p.get('chapter') == ch['n'] and p['kind'] != 'ornament':
             by_xref.setdefault(p['xref'], p)
-    pages = range(ch['page'], next((c['page'] for c in CFG['chapters'] if c['page'] > ch['page']), 10 ** 6))
+    pages = range(ch['page'], ch['end'] + 1 if 'end' in ch else next((c['page'] for c in CFG['chapters'] if c['page'] > ch['page']), 10 ** 6))
     seq = [s for s in pdf_sequence() if s[0][0] in pages]
 
     starts, buf = [], ''
@@ -303,7 +325,7 @@ SPREADS = None   # SpreadBuilder (tools/spreads.py), tạo trong main
 def chapter_pages(ch):
     """Các trang (trang đôi) của chương trong PDF: từ trang tiêu đề tới trước chương sau."""
     nxt = [c['page'] for c in CFG['chapters'] if c['page'] > ch['page']]
-    last = (min(nxt) - 1) if nxt else SPREADS.doc.page_count - 1
+    last = ch.get("end", (min(nxt) - 1) if nxt else SPREADS.doc.page_count - 1)
     return ch['page'], last
 
 
@@ -517,7 +539,7 @@ def build_chapter(ch, prev, nxt, placements):
     if nxt:   # tải trước chương sau khi trình duyệt rảnh -> bấm "Chương sau" mở ngay
         style += f'<link rel="prefetch" href="{u_ch(nxt["n"])}">'
     out = page(f'{ch["label"]}: {ch["title"]} — {BOOK["title"]}', body, 'reader',
-               style, f'<script>window.CHAPTER={ch["n"]};</script><script src="{u_asset("reader.js")}" defer></script>')
+               style, f'<script>window.CHAPTER={json.dumps(ch["n"])};</script><script src="{u_asset("reader.js")}" defer></script>')
     if TARGET == 'web':
         d = os.path.join(OUT, 'chuong', str(ch['n']))
         os.makedirs(d, exist_ok=True)
@@ -615,7 +637,7 @@ def hero_html(cover, title_letters):
              f'<div class="hero-en">{html.escape(BOOK["title_en"])}</div>')
     cue = '<div class="scroll-cue">Cuộn để bước vào</div>'
     if hero_mode() == 'boar':   # kiểu Dogstudio: lợn rừng 3D cố định suốt trang, đổi góc máy theo phần (hero-boar.js)
-        n = len([c for c in CFG['chapters'] if c.get('published')])
+        n = len([c for c in CFG['chapters'] if c.get('published') and not c.get('front')])
         intro = (f'<p class="hero-intro">Một tiểu thuyết giả tưởng phương Bắc, minh hoạ hoàn toàn bằng 3D. '
                  f'Đã hoàn thành trọn bộ {n} chương, đọc trực tuyến từ đầu tới kết.</p>')
         return (f'<div class="aurora" aria-hidden="true"></div>'
@@ -645,14 +667,14 @@ def body_index(chapters, info, cover, rows, words, title_letters, tagline, cover
 </section>
 {covers}
 <section class="toc" id="muc-luc">
-  <div class="toc-head"><h2>Mục lục</h2><span>Trọn bộ · {len(chapters)} chương · {words_s} chữ</span></div>
+  <div class="toc-head"><h2>Mục lục</h2><span>Trọn bộ · {len([c for c in chapters if not c.get('front')])} chương · {words_s} chữ</span></div>
   <div class="toc-list">
   {chr(10).join(rows)}
   </div>
 </section>
 <footer class="foot">
   <div>{html.escape(BOOK['title'])}</div>
-  <div class="foot-sub">Mọi hình minh hoạ được dựng bằng 3D · Sách đang được viết tiếp</div>
+  <div class="foot-sub">Mọi hình minh hoạ được dựng bằng 3D · Trọn bộ</div>
 </footer>
 '''
 
