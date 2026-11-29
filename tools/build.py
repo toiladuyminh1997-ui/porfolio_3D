@@ -510,7 +510,7 @@ def chapter_reader(ch, placements, words):
 
 
 MODE_SWITCH = ('<div class="mode" role="group" aria-label="Cách đọc"><button data-mode="read" class="on">Đọc</button>'
-               '<button data-mode="book">Dàn trang</button></div>')
+               '<button data-mode="page">Từng trang</button><button data-mode="book">Dàn trang</button></div>')
 
 
 def build_chapter(ch, prev, nxt, placements):

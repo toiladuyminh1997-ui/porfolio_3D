@@ -479,6 +479,26 @@ a.toc-row:hover .toc-t { transform: translateX(1.2rem); color: var(--accent); }
   .mv .sp-ln { opacity: 1; translate: none; transition: none; }
   .mvs ~ .ch-nav { scroll-snap-align: none; }
 }
+/* "Từng trang": mỗi trang đôi tách thành hai trang đơn xếp chồng, kéo xuống đọc từng trang
+   (điện thoại: rộng hết màn hình; máy tính: một trang cao vừa màn hình, ở giữa) */
+html.mode-page .mv { height: auto; display: block; padding: 10px 8px; scroll-snap-align: none; }
+html.mode-page .mvs > .mv:first-child { padding-top: 64px; }
+html.mode-page .mv-sp:not(.split) { margin: 0 auto; }
+html.mode-page .mv-sp.split { width: 100%; aspect-ratio: auto; display: grid; gap: 10px; justify-items: center; }
+html.mode-page .mv-pg {
+  position: relative; width: min(100%, calc((100svh - 80px) * var(--pa, .7))); overflow: hidden; scroll-snap-align: start; scroll-margin-top: 60px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.05);
+}
+html.mode-page .mv-sp .mv-pg .spread { position: absolute; top: 0; width: 200%; height: 100%; box-shadow: none; opacity: 1; transform: none; }
+html.mode-page .mv .sp-ln { opacity: 1; translate: none; transition: none; }
+.mode button { white-space: nowrap; }
+/* điện thoại xoay ngang (màn thấp): trang đôi rộng gần hết màn, bớt viền */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mv { padding: 56px 8px 8px; }
+  .mv-sp { width: min(100%, calc((100svh - 64px) * var(--ar))); }
+  html.mode-page .mv-pg { width: min(100%, calc((100svh - 64px) * var(--pa, .7))); }
+}
+@media (max-width: 480px) { .bar .mode button { padding: 6px 8px; letter-spacing: .08em; } }
 @media (prefers-reduced-motion: reduce) { .mv .sp-ln { opacity: 1 !important; translate: none !important; } }
 
 /* ---- Dàn trang: lật từng trang đôi đúng bản InDesign ---- */

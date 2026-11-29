@@ -37,6 +37,7 @@
 
   const bar = $('.bar'), prog = $('.progress i');
   const isBook = () => root.classList.contains('mode-book');
+  const isPage = () => root.classList.contains('mode-page');   // "Từng trang": kéo xuống từng trang đơn
   // máy tính và điện thoại đều đọc bằng trang đôi chuyển động (#mvs), kể cả màn dọc
   const mvs = $('#mvs');
   const desk = () => !!mvs;
@@ -264,14 +265,40 @@
     if (mv.dataset.filled) return;
     mv.dataset.filled = 1;
     const s = spByPage.get(mv.dataset.page), box = $('.mv-sp', mv);
-    if (s) {   // điện thoại (cả màn dọc) cũng hiện nguyên trang đôi như bản dàn
-      const c = s.cloneNode(true);
-      c.classList.add('cur');
-      $$('.sp-ln', c).forEach((l, i) => l.style.setProperty('--i', Math.min(i, 70)));
-      $$('img', c).forEach(im => { im.loading = 'eager'; });
-      box.append(c);
+    if (s) {
+      const [aw, ah] = (mv.style.getPropertyValue('--ar') || '3/1').split('/').map(Number);
+      // "Đọc": nguyên trang đôi như bản dàn (cả điện thoại).
+      // "Từng trang": trang đôi -> hai trang đơn xếp chồng, kéo xuống từng trang; bìa (trang đơn) giữ nguyên
+      const split = isPage() && aw / ah > 1.2;
+      box.classList.toggle('split', split);
+      (split ? [0, 1] : [-1]).forEach(h => {
+        const c = s.cloneNode(true);
+        c.classList.add('cur');
+        $$('.sp-ln', c).forEach((l, i) => l.style.setProperty('--i', Math.min(i, 70)));
+        $$('img', c).forEach(im => { im.loading = 'eager'; });
+        if (h < 0) return box.append(c);
+        const pg = document.createElement('div');
+        pg.className = 'mv-pg';
+        pg.dataset.half = h;
+        pg.style.aspectRatio = `${aw / 2} / ${ah}`;
+        pg.style.setProperty('--pa', aw / 2 / ah);
+        c.style.left = h ? '-100%' : '0';
+        pg.append(c);
+        box.append(pg);
+      });
     }
     if (mv.dataset.amb) $('.mv-amb', mv).style.backgroundImage = `url("${mv.dataset.amb}")`;
+  };
+  // đổi giữa "Đọc" (trang đôi) và "Từng trang" (trang đơn): dựng lại các trang đã nhân bản, giữ trang đang đọc
+  const refill = () => {
+    const keep = mvCur;
+    mvList.forEach(mv => {   // dựng lại ngay (không chờ cuộn tới) để chiều cao các trang phía trên đúng trước khi cuộn
+      if (!mv.dataset.filled) return;
+      delete mv.dataset.filled;
+      $('.mv-sp', mv).textContent = '';
+      fillMv(mv);
+    });
+    if (keep) { fillMv(keep); scrollTo(0, keep.offsetTop); living.attach(keep); }
   };
   const fillIO = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { fillMv(e.target); fillIO.unobserve(e.target); }
@@ -297,7 +324,7 @@
   // trước trang đầu / sau trang cuối thì cuộn bình thường (tới phần chuyển chương)
   let wheelLock = 0;
   addEventListener('wheel', e => {
-    if (!desk() || isBook() || e.ctrlKey || !mvCur || Math.abs(e.deltaY) < 4) return;
+    if (!desk() || isBook() || isPage() || e.ctrlKey || !mvCur || Math.abs(e.deltaY) < 4) return;
     const i = mvList.indexOf(mvCur), dir = Math.sign(e.deltaY), to = mvList[i + dir];
     const r = mvCur.getBoundingClientRect();
     if (!to || Math.abs(r.top) > innerHeight * .5) return;
@@ -308,6 +335,20 @@
   }, { passive: false });
   // bấm vào trang đôi: mở bản dàn trang đúng trang đó (phóng to, lật trang)
   mvList.forEach(mv => $('.mv-sp', mv).addEventListener('click', () => setMode('book', +mv.dataset.page)));
+  // xoay điện thoại (dọc <-> ngang): bố cục đổi cỡ, giữ đúng trang đôi đang đọc
+  // (nhớ trang lúc cuộn dừng: khi xoay, IntersectionObserver có thể bắt nhầm trang khác trước sự kiện resize)
+  let stableMv = null, stableT, lastW = innerWidth;
+  addEventListener('scroll', () => { clearTimeout(stableT); stableT = setTimeout(() => { stableMv = mvCur; }, 200); }, { passive: true });
+  addEventListener('resize', () => {
+    if (innerWidth === lastW || isBook()) return;   // chỉ đổi chiều cao (thanh địa chỉ ẩn/hiện): bỏ qua
+    lastW = innerWidth;
+    const k = stableMv || mvCur;
+    if (!k) return;
+    clearTimeout(stableT);
+    // trang thấp hơn màn hình (trang đôi trên màn dọc): đặt giữa màn; trang cao: đặt đầu trang lên trên
+    const go = () => { fillMv(k); scrollTo(0, k.offsetTop - Math.max(0, (innerHeight - k.offsetHeight) / 2)); };
+    go(); requestAnimationFrame(go); setTimeout(() => { go(); stableMv = k; }, 350);
+  });
   const snap = () => root.classList.toggle('mv-on', desk() && !isBook());
   snap();
 
@@ -474,7 +515,7 @@
       if (!isBook() || e.target.closest('input, textarea')) return;
       if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); turn(1); }
       if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); turn(-1); }
-      if (e.key === 'Escape') zoomed ? setZoom(false) : setMode('read');
+      if (e.key === 'Escape') zoomed ? setZoom(false) : setMode(isPage() ? 'page' : 'read');
     });
     addEventListener('resize', () => { if (isBook()) { fit(); stage.style.setProperty('--half', half); update(); } });
   }
@@ -487,6 +528,9 @@
   };
   function setMode(m, page, h0 = 0) {
     const bk = m === 'book' && !!book;
+    // mở / đóng "Dàn trang" không đổi kiểu cuộn đang dùng (trang đôi hay từng trang)
+    const wasPage = isPage(), pgm = !!mvs && (m === 'page' || (m === 'book' && wasPage));
+    root.classList.toggle('mode-page', pgm);
     if (!bk && isBook() && sps[cur]) {          // rời dàn trang: cuộn tới đúng cảnh của trang đang xem
       root.classList.remove('mode-book');
       book.hidden = true;
@@ -494,6 +538,7 @@
       const sc = sceneOf(pg);
       const mv = desk() && mvList.find(v => +v.dataset.page === pg);
       if (mv) {
+        mvCur = mv;
         snap();
         scrollTo(0, mv.offsetTop);
       } else if (sc) {
@@ -504,8 +549,10 @@
     }
     root.classList.toggle('mode-book', bk);
     if (book) book.hidden = !bk;
-    $$('.mode button').forEach(b => b.classList.toggle('on', b.dataset.mode === (bk ? 'book' : 'read')));
-    store.set('gtr:mode', bk ? 'book' : 'read');
+    const mm = bk ? 'book' : pgm ? 'page' : 'read';
+    $$('.mode button').forEach(b => b.classList.toggle('on', b.dataset.mode === mm));
+    store.set('gtr:mode', mm);
+    if (pgm !== wasPage) refill();
     snap();
     if (bk) {
       ensureBook();
@@ -533,6 +580,7 @@
     setMode('book', sps[lastBook] ? +sps[lastBook].dataset.page : 0);
   }
   else {
+    if (store.get('gtr:mode') === 'page' && mvs) setMode('page');
     onScroll();
     const saved = store.get('gtr:pos:' + n);
     if (typeof saved === 'number' && saved > .04 && saved < .97 && !location.hash) {
