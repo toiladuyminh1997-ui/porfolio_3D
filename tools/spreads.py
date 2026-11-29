@@ -33,6 +33,12 @@ class SpreadBuilder:
             self.by_xref.setdefault(p['xref'], p)
         self.img_url = img_url      # hàm: tên file ảnh -> URL (tuỳ bản web / artifact / WordPress)
         self.used = used            # tập file ảnh đã dùng (để chép đi)
+        # ảnh giấy nền = ảnh lặp lại trên rất nhiều trang (trang nền InDesign)
+        cnt = {}
+        for pg in self.doc:
+            for x in {i['xref'] for i in pg.get_image_info(xrefs=True)}:
+                cnt[x] = cnt.get(x, 0) + 1
+        self.paper = {x for x, n in cnt.items() if n > 0.3 * self.doc.page_count}
 
     # ------------------------------------------------------------------
     def spread(self, pno):
@@ -111,12 +117,30 @@ class SpreadBuilder:
                                     f'--h:{Y(y1 - y0)};z-index:{rank[img_pi[z]]}{rot}"><img src="{self.img_url(fn)}" width="{iw}" '
                                     f'height="{ih}" alt="" loading="lazy" decoding="async"{tf}></div>'))
 
+        # chữ bị ảnh / mảng màu vẽ SAU che kín thì PDF không hiện (vd tên tác giả chữ trắng ở trang nền) -> bỏ
+        texts = [(i, pymupdf.Rect(r)) for i, (t, r) in enumerate(log) if t.endswith('text')]
+        covers = [(i, pymupdf.Rect(r)) for i, (t, r) in enumerate(log) if t in ('fill-image', 'fill-imgmask', 'fill-path')]
+
+        paper_pi = {img_pi[k] for k, info in enumerate(infos) if info['xref'] in self.paper}
+
+        def hidden(bbox, white=False):
+            lb = pymupdf.Rect(bbox)
+            mine = [i for i, r in texts if (r & lb).get_area() > 0.5 * min(r.get_area(), lb.get_area()) > 0]
+            if not mine:
+                return False
+            last = max(mine)
+            # chữ trắng vẽ ngay trên giấy nền (chưa có gì khác bên dưới): trắng trên giấy = vô hình (tên tác giả ở trang nền)
+            if white and all(i in paper_pi or log[i][0].endswith('text') for i in range(min(mine))):
+                return True
+            # chữ trắng nằm dưới ảnh vẽ sau (dù chỉ che một phần): trên giấy gần như vô hình, web lại đặt chữ lên trên ảnh
+            return any(i > last and (r.contains(lb + (2, 2, -2, -2)) or (white and r.intersects(lb))) for i, r in covers)
+
         # chữ: từng dòng đúng vị trí; trên điện thoại các dòng nối lại thành đoạn
         for blk in page.get_text('dict')['blocks']:
             if blk.get('type') != 0:
                 continue
             lines = [l for l in blk['lines'] if ''.join(s['text'] for s in l['spans']).strip()
-                     and abs(l['dir'][0] - 1) < 0.01]
+                     and abs(l['dir'][0] - 1) < 0.01 and not hidden(l['bbox'], all(s['color'] == 0xffffff for s in l['spans'] if s['text'].strip()))]
             if not lines:
                 continue
             bx0 = min(l['bbox'][0] for l in lines)

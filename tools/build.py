@@ -102,9 +102,13 @@ def pdf_paras(ch):
     blocks = []
     for pno in range(ch['page'], last + 1):
         h = doc[pno].rect.height
-        for x0, y0, x1, y1, text, _, typ in doc[pno].get_text('blocks'):
-            t = ' '.join(text.split())
-            if typ or not t or y0 > h * .92 or norm(t) in {norm(ch['title']), norm(ch['label'])}:
+        for blk in doc[pno].get_text('dict')['blocks']:
+            spans = [sp for l in blk.get('lines', []) for sp in l['spans'] if sp['text'].strip()]
+            if blk.get('type') != 0 or not spans or all(sp['color'] == 0xffffff for sp in spans):
+                continue   # chữ trắng = tên tác giả ở trang nền, bị che trong PDF
+            x0, y0, x1, y1 = blk['bbox']
+            t = ' '.join(' '.join(''.join(sp['text'] for sp in l['spans']) for l in blk['lines']).split())
+            if not t or y0 > h * .92 or norm(t) in {norm(ch['title']), norm(ch['label'])}:
                 continue
             blocks.append(((pno, 0 if (x0 + x1) / 2 < PAGE_W else 1, y0), t))
     blocks.sort(key=lambda b: b[0])
