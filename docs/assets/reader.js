@@ -37,8 +37,7 @@
 
   const bar = $('.bar'), prog = $('.progress i');
   const isBook = () => root.classList.contains('mode-book');
-  // máy tính và điện thoại đều đọc bằng trang đôi chuyển động (#mvs); màn dọc: mỗi trang đôi tách thành hai trang đơn
-  const portMQ = matchMedia('(orientation: portrait)');
+  // máy tính và điện thoại đều đọc bằng trang đôi chuyển động (#mvs), kể cả màn dọc
   const mvs = $('#mvs');
   const desk = () => !!mvs;
   const readEl = () => desk() ? mvs : prose;
@@ -163,6 +162,11 @@
       if (img.getAttribute('style')) cv.setAttribute('style', img.getAttribute('style'));   // ảnh lật ngang/dọc như bản dàn
       const gl = cv.getContext('webgl', { premultipliedAlpha: false, antialias: false });
       if (!gl) return;
+      // atlas / ảnh lớn hơn giới hạn texture của GPU (nhiều điện thoại 4096) -> texture rỗng, vẽ ra khung đen: bỏ, giữ ảnh gốc
+      const maxT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+      if (map.naturalWidth > maxT || map.naturalHeight > maxT) return gl.getExtension('WEBGL_lose_context')?.loseContext();
+      // trình duyệt thu hồi ngữ cảnh (hết bộ nhớ đồ hoạ) -> canvas trống đè lên ảnh: gỡ canvas, ảnh gốc hiện lại
+      cv.addEventListener('webglcontextlost', () => { if (live.get(box)?.cv === cv) { live.delete(box); cv.remove(); } });
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       const pr = gl.createProgram();
       gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS));
@@ -186,8 +190,10 @@
         c2.imageSmoothingQuality = 'high';
         c2.drawImage(img, 0, 0, src.width, src.height);
       }
+      if (src === img && Math.max(img.naturalWidth, img.naturalHeight) > maxT) return gl.getExtension('WEBGL_lose_context')?.loseContext();
       tex(gl, src, 0);
       tex(gl, map, 1);
+      if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) return gl.getExtension('WEBGL_lose_context')?.loseContext();
       gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0);
       gl.uniform1i(gl.getUniformLocation(pr, 'map'), 1);
       const mr = (box.dataset.mrect || '0,1').split(',').map(Number);
@@ -228,11 +234,13 @@
     }
     const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
     document.addEventListener('visibilitychange', loop);
-    const MAXLIVE = matchMedia('(pointer: coarse)').matches ? 4 : 8;   // điện thoại: ít ngữ cảnh WebGL hơn
+    // điện thoại: tắt ảnh "sống" — trang đôi trên màn nhỏ khó thấy chuyển động, còn bộ nhớ đồ hoạ ít
+    // (iOS / Android thu hồi canvas WebGL khi quá giới hạn -> ảnh thành khung trống / đen)
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const MAXLIVE = 8;
     return {
-      reset() { [...live.keys()].forEach(drop); order.length = 0; },
       attach(mv) {
-        if (reduced) return;
+        if (reduced || coarse) return;
         $$('.sp-img[data-motion]', mv).forEach(box => {
           if (live.has(box)) return;
           live.set(box, null);
@@ -256,25 +264,12 @@
     if (mv.dataset.filled) return;
     mv.dataset.filled = 1;
     const s = spByPage.get(mv.dataset.page), box = $('.mv-sp', mv);
-    if (s) {
-      const [aw, ah] = (mv.style.getPropertyValue('--ar') || '3/1').split('/').map(Number);
-      // màn dọc: trang đôi -> hai trang đơn chồng lên nhau (mỗi trang rộng hết màn hình); bìa (trang đơn) giữ nguyên
-      const split = portMQ.matches && aw / ah > 1.2;
-      box.classList.toggle('split', split);
-      (split ? [0, 1] : [-1]).forEach(h => {
-        const c = s.cloneNode(true);
-        c.classList.add('cur');
-        $$('.sp-ln', c).forEach((l, i) => l.style.setProperty('--i', Math.min(i, 70)));
-        $$('img', c).forEach(im => { im.loading = 'eager'; });
-        if (h < 0) return box.append(c);
-        const pg = document.createElement('div');
-        pg.className = 'mv-pg';
-        pg.dataset.half = h;
-        pg.style.aspectRatio = `${aw / 2} / ${ah}`;
-        c.style.left = h ? '-100%' : '0';
-        pg.append(c);
-        box.append(pg);
-      });
+    if (s) {   // điện thoại (cả màn dọc) cũng hiện nguyên trang đôi như bản dàn
+      const c = s.cloneNode(true);
+      c.classList.add('cur');
+      $$('.sp-ln', c).forEach((l, i) => l.style.setProperty('--i', Math.min(i, 70)));
+      $$('img', c).forEach(im => { im.loading = 'eager'; });
+      box.append(c);
     }
     if (mv.dataset.amb) $('.mv-amb', mv).style.backgroundImage = `url("${mv.dataset.amb}")`;
   };
@@ -312,18 +307,8 @@
     scrollTo({ top: to.offsetTop, behavior: reduced ? 'auto' : 'smooth' });
   }, { passive: false });
   // bấm vào trang đôi: mở bản dàn trang đúng trang đó (phóng to, lật trang)
-  mvList.forEach(mv => $('.mv-sp', mv).addEventListener('click', e => {
-    const pg = e.target.closest('.mv-pg');
-    setMode('book', +mv.dataset.page, pg ? +pg.dataset.half : 0);
-  }));
+  mvList.forEach(mv => $('.mv-sp', mv).addEventListener('click', () => setMode('book', +mv.dataset.page)));
   const snap = () => root.classList.toggle('mv-on', desk() && !isBook());
-  // xoay máy: dựng lại trang đôi (trang đôi <-> hai trang đơn), giữ trang đang đọc
-  portMQ.addEventListener('change', () => {
-    const keep = mvCur;
-    living.reset();
-    mvList.forEach(mv => { mv.removeAttribute('data-filled'); $('.mv-sp', mv).replaceChildren(); fillIO.observe(mv); });
-    if (keep && !isBook()) { fillMv(keep); requestAnimationFrame(() => { scrollTo(0, keep.offsetTop); living.attach(keep); }); }
-  });
   snap();
 
   /* hiện dần khung chữ */
@@ -350,7 +335,7 @@
   };
   const fit = () => {
     if (!stage) return;
-    single = innerHeight > innerWidth;      // màn dọc: từng trang đơn; xoay ngang: cả trang đôi
+    single = false;      // mọi màn hình (cả điện thoại dọc) lật cả trang đôi; muốn đọc kỹ thì bấm đúp / "Phóng to"
     const pa = single ? ar() / 2 : ar();
     const small = innerWidth < 900;
     const aw = innerWidth - (single ? 16 : small ? 24 : 150), ah = innerHeight - (small && !single ? 48 + 48 : 56 + 72);
