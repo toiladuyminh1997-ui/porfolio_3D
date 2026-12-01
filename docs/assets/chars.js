@@ -3,6 +3,7 @@
    - 72 góc (5°/góc). Kéo ngang để xoay (có đà nhẹ khi thả tay); không tự xoay.
    - Máy tính: bộ d_XX (≤1200x1100); điện thoại / màn dọc: bộ m_XX (≤760x760) cho nhẹ và mượt.
    - Cuộn chuột / chụm hai ngón / nút +− để phóng to: tải bản nét đầy đủ z_XX của góc đang xem.
+   - Đứng yên ở một góc mà khung cần nét hơn bộ ảnh xoay (màn 2x–3x): cũng hiện bản z_XX của góc đó.
    - Ảnh được giải mã trước (img.decode) rồi mới dùng -> kéo không bị khựng vì giải mã giữa chừng.
    Không dùng WebGL: chỉ một <canvas> 2D. */
 (() => {
@@ -62,11 +63,19 @@
     };
     for (let c = 0; c < LANES; c++) next();
   }
-  function wantBig(i) {
+  function wantBig(i) {   // bản nét đầy đủ (z_ / l_) của một góc: khi đứng yên hoặc phóng to
     if (!cur || big.has(i)) return;
-    const im = new Image();
+    const im = new Image(), my = token;
     big.set(i, null);
-    im.onload = () => ready(im).then(() => { big.set(i, im); dirty = true; });
+    im.onload = () => ready(im).then(() => {
+      if (my !== token) return;   // đã chuyển sang nhân vật khác
+      big.set(i, im);
+      dirty = true;
+      // giữ tối đa 12 ảnh lớn đã giải mã (mỗi ảnh vài MB bộ nhớ); bỏ ảnh cũ nhất, trình duyệt vẫn còn bản cache
+      const done = [...big.keys()].filter(k => big.get(k) && k !== i);
+      for (const k of done.slice(0, Math.max(0, done.length - 11))) big.delete(k);
+    });
+    im.onerror = () => { if (my === token) big.delete(i); };
     im.src = url(cur, cur.v === 2 ? 'z' : 'l', i);
   }
 
@@ -112,6 +121,16 @@
       const im = big.get(i) || (j >= 0 ? frames[j] : null);
       if (im) ctx.drawImage(im, x, y, fw * s, fh * s);
       return;
+    }
+    // đứng yên ở một góc: nếu khung vẽ cần nhiều điểm ảnh hơn bộ ảnh xoay (điện thoại màn 3x, máy Retina, màn lớn)
+    // thì hiện bản nét đầy đủ z_ của đúng góc đó -> lúc kéo dùng ảnh nhẹ cho mượt, dừng lại là nét
+    if (!pointers.size && !vel && Math.abs(a - Math.round(a)) < 0.002) {
+      const i = Math.round(a) % n, f0 = frames[i];
+      if (!f0 || fh * dpr > f0.naturalHeight * 1.05) {
+        wantBig(i);
+        const im = big.get(i);
+        if (im) { ctx.drawImage(im, x, y, fw * s, fh * s); return; }
+      }
     }
     // hai góc liền nhau cách 5°: chỉ hoà mờ ở khoảng giữa (không thấy bóng đôi), còn lại hiện đúng một ảnh
     const f = smooth(Math.max(0, Math.min(1, (a - Math.floor(a) - 0.3) / 0.4)));
@@ -208,7 +227,7 @@
 
   function resize() {
     const r = canvas.getBoundingClientRect();
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, 3);   // điện thoại màn 3x: vẽ đủ điểm ảnh, không để trình duyệt kéo giãn
     W = Math.max(1, r.width); H = Math.max(1, r.height);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     dirty = true;

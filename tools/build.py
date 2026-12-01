@@ -46,7 +46,7 @@ def u_model(f):
 
 
 def u_page(name):
-    """Trang phụ: doc-thu (đọc thử 5 phút), nhan-vat (thiết kế nhân vật)."""
+    """Trang phụ: doc-thu (đọc thử 5 phút), nhan-vat (thiết kế nhân vật), giai-ma (giải mã)."""
     return f'/{name}/' if TARGET == 'web' else f'{name}.html'
 
 
@@ -54,8 +54,65 @@ def site_nav(home=False):
     """Thanh điều hướng chung của trang chủ và các trang phụ."""
     a = (lambda x: x) if home else (lambda x: u_home(x))
     return (f'<nav><a href="{a("#muc-luc")}">Mục lục</a><a href="{u_page("doc-thu")}">Đọc thử</a>'
-            f'<a href="{u_page("nhan-vat")}">Nhân vật</a><a href="{a("#lien-he")}">Liên hệ</a>'
+            f'<a href="{u_page("nhan-vat")}">Nhân vật</a><a href="{u_page("giai-ma")}">Giải mã</a>'
+            f'<a href="{a("#lien-he")}">Liên hệ</a>'
             + ('<a href="#" id="continue-link" hidden>Đọc tiếp</a>' if home else '') + '</nav>')
+
+
+DECODE_CFG = os.path.join(HERE, 'giai_ma.json')
+
+
+def decode_data():
+    """Nội dung mục Giải mã (tools/giai_ma.json) — tác giả cập nhật dần; trống thì hiện 'Đang cập nhật'."""
+    d = json.load(open(DECODE_CFG, encoding='utf8')) if os.path.exists(DECODE_CFG) else {}
+    d.setdefault('lead', '')
+    d.setdefault('note', 'Nội dung đang được cập nhật.')
+    d['items'] = [it for it in d.get('items', []) if it.get('title') or it.get('text')]
+    return d
+
+
+def decode_html():
+    """Trang chủ: mục Giải mã (dẫn tới giai-ma.html)."""
+    d = decode_data()
+    n = len(d['items'])
+    meta = f'{n} bài giải mã' if n else 'Đang cập nhật'
+    return (f'<section class="decode" id="giai-ma"><div class="sec-head"><h2>Giải mã</h2><span>{meta}</span></div>'
+            f'<p class="dc-lead">{html.escape(d["lead"])}</p>'
+            f'<a class="btn" href="{u_page("giai-ma")}">Vào mục Giải mã</a></section>')
+
+
+def build_decode():
+    """Trang "Giải mã": các bài giải mã biểu tượng / ẩn ý của truyện (tools/giai_ma.json)."""
+    d = decode_data()
+    if d['items']:
+        arts = []
+        for i, it in enumerate(d['items'], 1):
+            paras = ''.join(f'<p>{html.escape(p.strip())}</p>' for p in re.split(r'\n\s*\n', it.get('text', '')) if p.strip())
+            tag = f'<span class="dc-tag">{html.escape(it["tag"])}</span>' if it.get('tag') else ''
+            arts.append(f'<article class="dc-item" id="gm-{i}"><div class="dc-no">{i:02d}</div><div class="dc-body">{tag}'
+                        f'<h2>{html.escape(it.get("title", ""))}</h2>{paras}</div></article>')
+        content = f'<div class="dc-list">{"".join(arts)}</div>'
+    else:
+        content = (f'<div class="dc-soon"><div class="dc-soon-k">Đang cập nhật</div><p>{html.escape(d["note"])}</p>'
+                   f'<div class="dc-btns"><a class="btn" href="{u_home("#muc-luc")}">Đọc truyện</a>'
+                   f'<a class="btn btn-ghost" href="{u_page("nhan-vat")}">Gặp các nhân vật</a></div></div>')
+    body = f'''
+<header class="bar bar-home-page solid">
+  <a class="brand" href="{u_home()}">{html.escape(BOOK['title'])}</a>
+  {site_nav()}
+</header>
+<main class="dc-page">
+  <div class="dc-head">
+    <div class="dc-kicker">{html.escape(BOOK['title'])}</div>
+    <h1>Giải mã</h1>
+    <p class="dc-lead">{html.escape(d["lead"])}</p>
+  </div>
+  {content}
+</main>
+'''
+    out = page(f'Giải mã — {BOOK["title"]}', body, 'decode-page', '', '')
+    write_page('giai-ma', u_page('giai-ma'), out)
+    print('Giải mã:', len(d['items']), 'bài')
 
 
 CHARS_CFG = os.path.join(HERE, 'chars', 'characters.json')
@@ -629,6 +686,7 @@ def chapter_menu(cur_n):
     return (f'<div class="chap-menu" id="chap-menu" hidden><div class="cm-head"><span>Chọn chương</span>'
             f'<a href="{u_home("#muc-luc")}">Trang chủ</a></div><div class="cm-list">{"".join(rows)}</div>'
             f'<div class="cm-more"><a href="{u_page("doc-thu")}">Đọc thử 5 phút</a><a href="{u_page("nhan-vat")}">Nhân vật</a>'
+            f'<a href="{u_page("giai-ma")}">Giải mã</a>'
             f'<a href="{u_home("#lien-he")}">Liên hệ</a></div></div>')
 
 
@@ -958,6 +1016,7 @@ def body_index(chapters, info, cover, rows, words, title_letters, tagline, cover
   </div>
 </section>
 {cast_html(chars)}
+{decode_html()}
 {contact_html()}
 <footer class="foot">
   <div class="foot-t">{html.escape(BOOK['title'])}</div>
@@ -1075,6 +1134,7 @@ def main():
     trial = build_trial(chapters, placements)
     chars = characters()
     build_characters(chars)
+    build_decode()
     build_index(chapters, info, placements, trial, chars)
     if TARGET != 'web':   # chỉ chép những ảnh thật sự dùng
         for f in USED:

@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .toc-tint .aurora::after { opacity: 1; }
 #boar { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
-.home-boar .hero, .home-boar .quote, .home-boar .toc, .home-boar .foot, .home-boar .trial, .home-boar .cast, .home-boar .contact { position: relative; z-index: 1; }
+.home-boar .hero, .home-boar .quote, .home-boar .toc, .home-boar .foot, .home-boar .trial, .home-boar .cast, .home-boar .decode, .home-boar .contact { position: relative; z-index: 1; }
 .home-boar .hero::after { display: none; }
 .home-boar .hero-img img { transform: none; }
 .home-boar.has-3d .hero-img { display: none; }
@@ -679,11 +679,31 @@ html.mode-book { overflow: hidden; }
   border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(0,0,0,.55); background: #1b1c20; }
 .ct-portrait figcaption { margin-top: 14px; font-family: var(--deco); font-size: 1.6rem; line-height: 1.1; color: var(--fg); }
 
+/* ---- Giải mã: mục trên trang chủ + trang giai-ma.html (nội dung: tools/giai_ma.json) ---- */
+.decode { padding: 12vh clamp(16px, 8vw, 140px); min-height: 60vh; display: grid; align-content: center; }
+.dc-lead { max-width: 36em; margin: 0 0 40px; font-family: var(--read); font-size: clamp(1.1rem, 1.7vw, 1.4rem); line-height: 1.7;
+  color: color-mix(in srgb, var(--fg) 86%, transparent); text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+.decode .btn { justify-self: start; }
+.dc-page { max-width: 76rem; margin: 0 auto; min-height: 100svh; padding: calc(56px + 12vh) clamp(16px, 8vw, 140px) 14vh; }
+.dc-head { border-bottom: 1px solid var(--line); padding-bottom: 28px; margin-bottom: 48px; }
+.dc-kicker { font-size: .74rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.dc-head h1 { margin: 0; padding: .34em 0 .36em; font-family: var(--deco); font-weight: 400; font-size: clamp(3.4rem, 10vw, 7.5rem); line-height: 1.05; }   /* chừa chỗ nét lượn của chữ G (phông --deco) */
+.dc-head .dc-lead { margin-bottom: 0; }
+.dc-soon { max-width: 44rem; padding: clamp(26px, 5vw, 52px); border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.03); }
+.dc-soon-k { font-size: .74rem; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+.dc-soon p { margin: 0 0 28px; font-family: var(--read); font-size: 1.15rem; line-height: 1.7; }
+.dc-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.dc-item { display: grid; grid-template-columns: clamp(44px, 8vw, 96px) 1fr; gap: 18px; padding: 36px 0; border-bottom: 1px solid var(--line); }
+.dc-no { font-family: var(--deco); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; color: var(--accent); }
+.dc-tag { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.dc-body h2 { margin: 6px 0 14px; font-family: var(--deco); font-weight: 400; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.15; }
+.dc-body p { max-width: 40em; margin: 0 0 1em; font-family: var(--read); font-size: 1.08rem; line-height: 1.8; }
+
 /* ---- thanh trên trang chủ: nhiều mục hơn ---- */
 .bar-home-page nav { gap: clamp(14px, 2.2vw, 28px); }
 @media (max-width: 640px) {
   .bar-home-page { height: auto; min-height: 56px; flex-wrap: wrap; row-gap: 2px; padding-block: 8px; }
-  .bar-home-page nav { gap: 14px; font-size: .68rem; letter-spacing: .1em; }
+  .bar-home-page nav { gap: 4px 12px; font-size: .66rem; letter-spacing: .08em; flex-wrap: wrap; }
   .brand { font-size: 1.1rem; }
 }
 

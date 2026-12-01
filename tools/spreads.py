@@ -9,6 +9,7 @@ import html
 import json
 import math
 import os
+import numpy as np
 import pymupdf
 
 _ATLAS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site', 'img', 'motion', 'atlas.json')
@@ -41,6 +42,34 @@ class SpreadBuilder:
         self.paper = {x for x, n in cnt.items() if n > 0.3 * self.doc.page_count}
         self.vec_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site', 'img', 'vec')
         self.vec_seen = {}
+        self.pdf_path = pdf_path
+        self.notext = None          # bản PDF đã xoá hết chữ (để thử chữ có thật sự hiện không), mở khi cần
+        self.notext_done = set()
+        self.kept = 0               # số dòng giữ lại nhờ kiểm tra render (thống kê)
+
+    def _visible(self, pno, bbox):
+        """Dòng chữ có thật sự nhìn thấy trong PDF không: render vùng của dòng khi có chữ và khi đã xoá hết chữ,
+        đếm điểm ảnh khác hẳn nhau. Ảnh vẽ sau có khung chữ nhật trùm lên chữ nhưng nền trong suốt (nhân vật tách nền)
+        thì chữ vẫn hiện -> phải giữ; ảnh đặc che thật thì hai bản giống nhau -> bỏ."""
+        if self.notext is None:
+            self.notext = pymupdf.open(self.pdf_path)
+        p2 = self.notext[pno]
+        if pno not in self.notext_done:
+            p2.add_redact_annot(p2.rect)
+            p2.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+                                text=pymupdf.PDF_REDACT_TEXT_REMOVE)
+            self.notext_done.add(pno)
+        clip = pymupdf.Rect(bbox) & self.doc[pno].rect
+        if clip.is_empty:
+            return False
+        m = pymupdf.Matrix(3, 3)
+        a = self.doc[pno].get_pixmap(matrix=m, clip=clip, alpha=False)
+        b = p2.get_pixmap(matrix=m, clip=clip, alpha=False)
+        if a.width != b.width or a.height != b.height or not a.width * a.height:
+            return False
+        sa = np.frombuffer(a.samples, np.uint8).reshape(a.height, a.width, a.n).astype(np.int16)
+        sb_ = np.frombuffer(b.samples, np.uint8).reshape(b.height, b.width, b.n).astype(np.int16)
+        return float((np.abs(sa - sb_).max(axis=2) > 50).mean()) > 0.02
 
     def _vector(self, d):
         """Hình vector nhỏ của PDF (icon chân trang...) -> file SVG dùng chung site/img/vec/<md5>.svg (chỉ hình,
@@ -194,7 +223,16 @@ class SpreadBuilder:
             if white and all(i in paper_pi or log[i][0].endswith('text') for i in range(min(mine))):
                 return True
             # chữ trắng nằm dưới ảnh vẽ sau (dù chỉ che một phần): trên giấy gần như vô hình, web lại đặt chữ lên trên ảnh
-            return any(i > last and (r.contains(lb + (2, 2, -2, -2)) or (white and r.intersects(lb))) for i, r in covers)
+            if not any(i > last and (r.contains(lb + (2, 2, -2, -2)) or (white and r.intersects(lb))) for i, r in covers):
+                return False
+            if white:
+                return True
+            # chữ thường nằm trong khung chữ nhật của ảnh / mảng vẽ sau: khung đó có thể trong suốt (nhân vật tách nền
+            # đặt cạnh cột chữ) -> chỉ bỏ khi render PDF cho thấy chữ thật sự bị che
+            if self._visible(pno, bbox):
+                self.kept += 1
+                return False
+            return True
 
         # chữ: từng dòng đúng vị trí; trên điện thoại các dòng nối lại thành đoạn
         for blk in page.get_text('dict')['blocks']:
