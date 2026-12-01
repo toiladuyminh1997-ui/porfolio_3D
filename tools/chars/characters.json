@@ -104,6 +104,42 @@
    "ch": 5
   },
   {
+   "key": "bo-hung",
+   "name": "Bọ Hung",
+   "model": "Tùng",
+   "chapter": "Chương 5 · Vòm Trời Khói Trắng",
+   "ch": 5,
+   "src": "tung/retopology body.blend",
+   "desc": "Lãnh chúa Bọ mê mặc cả, luôn cho rằng thứ gì cũng có giá của nó."
+  },
+  {
+   "key": "chuon-chuon",
+   "name": "Chuồn Chuồn",
+   "model": "Đức",
+   "chapter": "Chương 5 · Vòm Trời Khói Trắng",
+   "ch": 5,
+   "src": "duc/duc body.blend",
+   "desc": "Một trong sáu vị Lãnh chúa Bọ của Vương quốc Khói Trắng."
+  },
+  {
+   "key": "buom-dem",
+   "name": "Bướm Đêm",
+   "model": "Nhã",
+   "chapter": "Chương 5 · Vòm Trời Khói Trắng",
+   "ch": 5,
+   "src": "nha/BODY FULL NHA 2.blend",
+   "desc": "Lãnh chúa Bọ ngồi bên hồ, một tay giữ cuốn sách mở trên đầu gối."
+  },
+  {
+   "key": "osric",
+   "name": "Osric",
+   "model": "Dương",
+   "chapter": "Chương 5 · Vòm Trời Khói Trắng",
+   "ch": 5,
+   "src": "Dương/body duong.blend",
+   "desc": "Người quản gia trẻ, phụ trách việc vận hành của Vương quốc Khói Trắng."
+  },
+  {
    "key": "mira",
    "name": "Mira",
    "model": "Mỹ",
@@ -136,23 +172,13 @@
   {
    "key": "nheil",
    "name": "Nheil",
-   "model": "Nhi (giáp)",
+   "model": "Nhi (bình thường 2)",
    "chapter": "Chương 8 · Sợi Tơ Đáy Vực",
-   "src": "nhi/nhi full 2.blend",
-   "desc": "Cánh tay bọc giáp, đám xúc tu đen nhánh, sống trong vỏ ốc dưới đáy vực.",
+   "src": "nhi/nhi binh thuong 2/NHI_BINH_THUONG_RIGGED 2.blend",
+   "desc": "Chủ nhân tòa tháp vỏ ốc dưới đáy vực.",
    "tris": 100000,
-   "ch": 8
-  },
-  {
-   "key": "nheil-thuong",
-   "name": "Nheil",
-   "sub": "thường phục",
-   "model": "Nhi",
-   "chapter": "Chương 8 · Sợi Tơ Đáy Vực",
-   "src": "nhi/nhi binh thuong/nhi binh thuong.blend",
-   "desc": "Nheil khi không khoác bộ giáp.",
-   "tris": 100000,
-   "ch": 8
+   "ch": 8,
+   "rest_pose": true
   },
   {
    "key": "odin",

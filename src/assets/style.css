@@ -726,12 +726,18 @@ a.cha:hover { border-color: var(--accent); color: var(--accent); }
 .mode-book .trial-end { display: none; }
 
 /* ---- trang Thiết kế nhân vật ---- */
-.chars-page { background: #07080c; overflow-x: hidden; }
+.chars-page { background: #000; overflow-x: hidden; }
 .cv { position: relative; min-height: 100svh; }
-.cv-stage { position: fixed; inset: 0; z-index: 0;
-  background: radial-gradient(70% 60% at 62% 42%, color-mix(in srgb, var(--accent) 20%, #11141c), #07080c 70%); transition: background .8s; }
-.cv-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0,0,0,.55)); }
-#cv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+/* ảnh xoay render trên nền đen (như ảnh render mẫu) -> sân khấu đen tuyền, ảnh nằm bên phải danh sách */
+.cv-stage { position: fixed; top: 0; bottom: 0; right: 0; left: min(470px, 38vw); z-index: 0; background: #000; }
+.cv-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(60% 50% at 50% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); }
+#cv-canvas { position: absolute; inset: 64px 0 0 0; width: 100%; height: calc(100% - 64px); display: block; touch-action: none; cursor: grab; outline: none; }
+.cv-zoomed #cv-canvas { cursor: move; }
+.cv-hint .h-zoom { display: none; }
+.cv-zoomed .cv-hint { opacity: 1; }
+.cv-zoomed .cv-hint .h-mouse, .cv-zoomed .cv-hint .h-touch { display: none; }
+.cv-zoomed .cv-hint .h-zoom { display: inline; }
 #cv-canvas:active { cursor: grabbing; }
 .cv-load { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 18px; border-radius: 999px; background: rgba(0,0,0,.45);
   font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; opacity: 0; transition: opacity .3s; pointer-events: none; }
@@ -746,8 +752,9 @@ a.cha:hover { border-color: var(--accent); color: var(--accent); }
 .cv-side { position: relative; z-index: 2; width: min(440px, 40vw); min-height: 100svh; padding: calc(90px + env(safe-area-inset-top, 0px)) 0 40px clamp(16px, 4vw, 64px);
   display: flex; flex-direction: column; gap: 28px; pointer-events: none; }
 .cv-side > * { pointer-events: auto; }
-.cv-kicker { font-size: .7rem; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
-#cv-name { font-family: var(--deco); font-weight: 400; font-size: clamp(3rem, 6.4vw, 6.4rem); line-height: .95; margin: 0; color: var(--fg); text-shadow: 0 6px 40px rgba(0,0,0,.6); }
+.cv-kicker { font-size: .7rem; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); margin-bottom: clamp(22px, 3vw, 40px); }
+#cv-name { font-family: var(--deco); font-weight: 400; font-size: clamp(3rem, 6.4vw, 6.4rem); line-height: 1.12; margin: 0 0 0 -.02em; padding: .08em .12em 0 .14em; color: var(--fg); text-shadow: 0 6px 40px rgba(0,0,0,.6);
+  white-space: nowrap; width: max-content; max-width: none; }   /* một dòng; chars.js thu nhỏ cho vừa (Chuồn Chuồn, Bướm Đêm) */
 .cv-sub { margin-top: 10px; font-size: .76rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
 .cv-desc { margin: 16px 0 0; max-width: 26em; line-height: 1.7; color: color-mix(in srgb, var(--fg) 82%, transparent); text-shadow: 0 2px 20px rgba(0,0,0,.8); }
 .cv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: calc(100svh - 360px); overflow: auto; padding-right: 6px; scrollbar-width: thin; }
@@ -762,11 +769,12 @@ a.cha:hover { border-color: var(--accent); color: var(--accent); }
 .cv-shot .bar, .cv-shot .cv-side, .cv-shot .cv-hint, .cv-shot .cv-tools, .cv-shot .cv-load, .cv-shot .cv-stage::after { display: none !important; }
 .cv-shot .cv-stage, .cv-shot .chars-page { background: transparent !important; }
 @media (max-width: 860px), (orientation: portrait) {
-  .cv-stage { position: fixed; inset: calc(76px + env(safe-area-inset-top, 0px)) 0 auto 0; height: calc(58svh - 76px); }
+  .cv-stage { position: fixed; inset: calc(76px + env(safe-area-inset-top, 0px)) 0 auto 0; left: 0; height: calc(60svh - 76px); }
+  #cv-canvas { inset: 0; height: 100%; }
   .cv-hint { bottom: auto; top: 6px; }
   .cv-tools { top: auto; bottom: 10px; right: 10px; transform: none; grid-auto-flow: column; }
   .cv-tools button { width: 38px; height: 38px; }
-  .cv-side { width: 100%; min-height: 0; padding: calc(58svh + 8px) 16px 28px; gap: 16px; }
+  .cv-side { width: 100%; min-height: 0; padding: calc(60svh + 8px) 16px 28px; gap: 16px; }
   #cv-name { font-size: clamp(2.4rem, 11vw, 3.6rem); }
   .cv-desc { margin-top: 10px; font-size: .95rem; }
   .cv-list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 132px; max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }

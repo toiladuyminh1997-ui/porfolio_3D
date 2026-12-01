@@ -63,18 +63,21 @@ CHARS_DIR = os.path.join(WEB, 'src', 'models', 'chars')
 
 
 def characters():
-    """Nhân vật có mô hình 3D đã xuất (tools/chars/export_char.py), kèm màu chương và ảnh đại diện."""
+    """Nhân vật đã có ảnh xoay 360° (tools/chars/render_turntable.py + pack_turntable.py -> src/models/chars/<key>/),
+    kèm màu chương và ảnh đại diện."""
     if not os.path.exists(CHARS_CFG):
         return []
     acc = {str(c['n']): c['accent'] for c in CFG['chapters']}
     out = []
     for c in json.load(open(CHARS_CFG, encoding='utf8'))['characters']:
-        if not os.path.exists(os.path.join(CHARS_DIR, c['key'] + '.glb')):
+        meta = os.path.join(CHARS_DIR, c['key'], 'meta.json')
+        if not os.path.exists(meta):
             continue
+        m = json.load(open(meta))
         thumb = os.path.exists(os.path.join(CHARS_DIR, c['key'] + '.webp'))
         out.append({'key': c['key'], 'name': c['name'], 'sub': c.get('sub', ''), 'chapter': c['chapter'],
                     'desc': c.get('desc', ''), 'accent': acc.get(str(c.get('ch')), '#c9b48a'),
-                    'file': u_model(f'chars/{c["key"]}.glb'),
+                    'base': u_model(f'chars/{c["key"]}/'), 'n': m['n'], 'w': m['w'], 'h': m['h'],
                     'thumb': u_model(f'chars/{c["key"]}.webp') if thumb else ''})
     return out
 
@@ -758,9 +761,9 @@ def build_characters(chars):
 </header>
 <main class="cv" id="cv">
   <div class="cv-stage">
-    <canvas id="cv-canvas" aria-label="Mô hình 3D nhân vật — kéo để xoay, cuộn để phóng to"></canvas>
-    <div class="cv-load" id="cv-load"><span>Đang tải mô hình…</span></div>
-    <div class="cv-hint"><span class="h-mouse">Kéo để xoay · Cuộn để phóng to</span><span class="h-touch">Vuốt để xoay · Chụm hai ngón để phóng to</span></div>
+    <canvas id="cv-canvas" aria-label="Ảnh xoay 360° của nhân vật — kéo để xoay, cuộn để phóng to"></canvas>
+    <div class="cv-load" id="cv-load"><span>Đang tải ảnh xoay…</span></div>
+    <div class="cv-hint"><span class="h-mouse">Kéo để xoay · Cuộn để phóng to</span><span class="h-touch">Vuốt để xoay · Chụm hai ngón để phóng to</span><span class="h-zoom">Kéo để xem quanh · Bấm đúp để thu nhỏ</span></div>
     <div class="cv-tools" role="group" aria-label="Điều khiển">
       <button data-act="zin" aria-label="Phóng to">+</button><button data-act="zout" aria-label="Thu nhỏ">−</button>
       <button data-act="reset" aria-label="Về góc nhìn ban đầu">⟲</button><button data-act="spin" class="on" aria-label="Tự xoay">↻</button>
@@ -768,7 +771,7 @@ def build_characters(chars):
   </div>
   <aside class="cv-side">
     <div class="cv-info">
-      <div class="cv-kicker">Thiết kế nhân vật · {len(chars)} mô hình 3D</div>
+      <div class="cv-kicker">Thiết kế nhân vật · {len(chars)} nhân vật · xoay 360°</div>
       <h1 id="cv-name">{html.escape(chars[0]["name"])}</h1>
       <div class="cv-sub" id="cv-sub">{html.escape(chars[0]["chapter"])}</div>
       <p class="cv-desc" id="cv-desc">{html.escape(chars[0]["desc"])}</p>
@@ -777,13 +780,11 @@ def build_characters(chars):
   </aside>
 </main>
 '''
-    imports = three_imports()
-    data = [{k: c[k] for k in ('key', 'name', 'sub', 'chapter', 'desc', 'accent', 'file')} for c in chars]
-    scripts = (f'<script>window.CHARS={json.dumps(data, ensure_ascii=False)};'
-               f'window.DRACO_URL={json.dumps(u_asset("vendor/three/examples/jsm/libs/draco/gltf/"))};</script>'
-               f'<script type="importmap">{json.dumps({"imports": imports})}</script>'
-               f'<link rel="modulepreload" href="{imports["three"]}">'
-               f'<script type="module" src="{u_asset("chars.js")}"></script>')
+    data = [{k: c[k] for k in ('key', 'name', 'chapter', 'desc', 'accent', 'base', 'n', 'w', 'h')} for c in chars]
+    first = chars[0]
+    scripts = (f'<link rel="preload" as="image" href="{first["base"]}s_00.webp">'
+               f'<script>window.CHARS={json.dumps(data, ensure_ascii=False)};</script>'
+               f'<script src="{u_asset("chars.js")}" defer></script>')
     out = page(f'Thiết kế nhân vật — {BOOK["title"]}', body, 'chars-page', '', scripts)
     write_page('nhan-vat', u_page('nhan-vat'), out)
     print('Nhân vật:', len(chars))
@@ -915,9 +916,9 @@ def cast_html(chars):
         + f'<span class="n">{html.escape(c["name"])}</span><span class="c">{html.escape(c["chapter"].split(" · ")[0])}</span></a>'
         for c in chars)
     return (f'<section class="cast" id="nhan-vat"><div class="sec-head"><h2>Thiết kế nhân vật</h2>'
-            f'<span>{len(chars)} mô hình 3D · xoay &amp; phóng to</span></div>'
+            f'<span>{len(chars)} nhân vật · xoay 360° &amp; phóng to</span></div>'
             f'<div class="cast-row">{cards}</div>'
-            f'<a class="btn" href="{u_page("nhan-vat")}">Xem mô hình 3D</a></section>')
+            f'<a class="btn" href="{u_page("nhan-vat")}">Xem nhân vật</a></section>')
 
 
 def body_index(chapters, info, cover, rows, words, title_letters, tagline, covers='', trial=None, chars=()):

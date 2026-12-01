@@ -1,256 +1,269 @@
-/* Trang "Thiết kế nhân vật": một khung 3D duy nhất, bấm tên để đổi nhân vật.
-   - Mô hình tải khi được chọn (GLB nén Draco + ảnh WebP, tools/chars/export_char.py), giữ tối đa 3 cái trong bộ nhớ.
-   - Kéo để xoay, cuộn / chụm hai ngón để phóng to; tự xoay chậm khi không chạm vào.
-   - Chỉ vẽ lại khi có chuyển động (xoay, phóng, tải xong) để đỡ tốn pin.
-   ?shot=<key>: chế độ chụp ảnh đại diện (tools/chars/thumbs.py). */
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+/* Trang "Thiết kế nhân vật": ảnh xoay 360° render sẵn bằng Cycles (tools/chars/render_turntable.py) —
+   đúng ánh sáng studio / HDRI của file .blend từng nhân vật, nên giống hệt các ảnh render mẫu.
+   - Kéo ngang để xoay (có quán tính), tự xoay chậm khi để yên; giữa hai góc liền nhau ảnh được hoà mờ cho mượt.
+   - Cuộn chuột / chụm hai ngón / nút +− để phóng to; khi phóng to, kéo để xem quanh và tải bản ảnh nét của góc đang xem.
+   - Ảnh nhỏ (s_XX) của nhân vật được tải khi chọn, theo thứ tự rải đều các góc để xoay được ngay; ảnh lớn (l_XX) chỉ khi phóng to.
+   Không dùng WebGL: chỉ một <canvas> 2D. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const DATA = window.CHARS || [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = $('#cv-canvas'), ctx = canvas.getContext('2d');
+  const loadBox = $('#cv-load'), loadTxt = loadBox.firstElementChild;
 
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const DATA = window.CHARS || [];
-const SHOT = new URLSearchParams(location.search).get('shot');
-const coarse = matchMedia('(pointer: coarse)').matches;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const AUTO_TURN = 11;        // giây cho một vòng tự xoay
+  const ZMAX = 4;
+  let cur = null, small = [], large = new Map(), token = 0;
+  let angle = 0, vel = 0, zoom = 1, panX = 0, panY = 0;   // pan: lệch tâm, theo phần của khung ảnh
+  let spin = !reduce, touched = 0, dirty = true;
+  let W = 1, H = 1, dpr = 1;
 
-const canvas = $('#cv-canvas');
-const loadBox = $('#cv-load');
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, alpha: true, preserveDrawingBuffer: !!SHOT });
-} catch (e) {
-  document.body.classList.add('no-webgl');
-}
-
-if (renderer) {
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, SHOT ? 2 : coarse ? 1.5 : 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-
-  const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 200);
-
-  // ánh sáng studio: đèn chính ấm phía trước-trái, đèn viền màu chương phía sau, ánh nền dịu
-  const key = new THREE.DirectionalLight(0xfff1e0, 2.2);
-  const rim = new THREE.DirectionalLight(0x9fb8d9, 2.4);
-  const fill = new THREE.HemisphereLight(0xbfc8e0, 0x1a1410, 0.5);
-  scene.add(key, rim, fill);
-
-  // bóng mềm giả dưới chân (một tấm ảnh gradient, rẻ hơn đổ bóng thật)
-  const sh = document.createElement('canvas');
-  sh.width = sh.height = 128;
-  const g = sh.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2;
-  scene.add(shadow);
-
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.enablePan = false;
-  controls.rotateSpeed = 0.8;
-  controls.zoomSpeed = 0.9;
-  controls.minPolarAngle = 0.12;
-  controls.maxPolarAngle = Math.PI * 0.62;
-  controls.autoRotate = !reduce && !SHOT;
-  controls.autoRotateSpeed = 0.9;
-
-  const draco = new DRACOLoader().setDecoderPath(window.DRACO_URL).setDecoderConfig({ type: 'wasm' });
-  const loader = new GLTFLoader().setDRACOLoader(draco);
-
-  const cache = new Map();   // key -> THREE.Group (đã căn giữa)
-  let current = null, currentKey = null, home = null, dirty = true, token = 0;
-
-  function prep(root) {
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      o.frustumCulled = false;
-      const ms = Array.isArray(o.material) ? o.material : [o.material];
-      for (const m of ms) {
-        m.envMapIntensity = 0.9;
-        m.side = THREE.DoubleSide;
-        if (m.transparent && m.map) {
-          // tóc / ren / lông mi dạng thẻ: cắt theo alpha thay vì trộn (không lỗi thứ tự vẽ)
-          m.transparent = false;
-          m.alphaTest = coarse ? 0.45 : 0.3;
-          m.alphaToCoverage = !coarse;
-          m.depthWrite = true;
-        } else if (m.transparent) {
-          m.depthWrite = false;   // kính, pha lê
-        }
-      }
-    });
-    // đặt chân xuống đất, tâm ở giữa
-    const box = new THREE.Box3().setFromObject(root);
-    const c = box.getCenter(new THREE.Vector3());
-    root.position.set(-c.x, -box.min.y, -c.z);
-    const wrap = new THREE.Group();
-    wrap.add(root);
-    wrap.userData.size = box.getSize(new THREE.Vector3());
-    return wrap;
+  /* ---------- tải ảnh ---------- */
+  const url = (d, kind, i) => `${d.base}${kind}_${String(i).padStart(2, '0')}.webp`;
+  const order = n => {   // 0, n/4, n/2, 3n/4, rồi chia đôi dần: xoay được (thô) ngay khi mới tải vài ảnh
+    const out = [], seen = new Set();
+    for (let step = n; step >= 1; step = Math.floor(step / 2)) {
+      for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); out.push(i); }
+      if (step === 1) break;
+    }
+    return out;
+  };
+  function loadSmall(d) {
+    const my = ++token;
+    small = new Array(d.n).fill(null);
+    large = new Map();
+    let got = 0;
+    loadBox.classList.add('on');
+    loadTxt.textContent = 'Đang tải ảnh xoay…';
+    const q = order(d.n);
+    let k = 0;
+    const next = () => {
+      if (my !== token || k >= q.length) return;
+      const i = q[k++];
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => {
+        if (my !== token) return;
+        small[i] = im;
+        got++;
+        dirty = true;
+        loadTxt.textContent = `Đang tải ảnh xoay… ${Math.round(got / d.n * 100)}%`;
+        if (got >= Math.min(d.n, 4)) loadBox.classList.remove('on');
+        next();
+      };
+      im.onerror = next;
+      im.src = url(d, 's', i);
+    };
+    for (let c = 0; c < 4; c++) next();   // 4 luồng tải song song
+  }
+  function wantLarge(i) {
+    if (!cur || large.has(i)) return;
+    const im = new Image();
+    large.set(i, null);
+    im.onload = () => { large.set(i, im); dirty = true; };
+    im.src = url(cur, 'l', i);
   }
 
-  function frame(size) {
-    const h = size.y, w = Math.max(size.x, size.z);
-    const fov = THREE.MathUtils.degToRad(camera.fov);
-    const aspect = camera.aspect;
-    // khoảng cách để cả chiều cao lẫn chiều ngang đều vừa khung (chừa lề)
-    const dh = (h / 2) / Math.tan(fov / 2);
-    const dw = (w / 2) / (Math.tan(fov / 2) * aspect);
-    const d = Math.max(dh, dw) * 1.18;
-    const target = new THREE.Vector3(0, h * 0.5, 0);
-    home = { pos: new THREE.Vector3(0, h * 0.56, d).applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.35), target };
-    camera.near = d / 100; camera.far = d * 20;
-    camera.updateProjectionMatrix();
-    controls.minDistance = Math.max(h, w) * 0.22;
-    controls.maxDistance = d * 2.2;
-    camera.position.copy(home.pos);
-    controls.target.copy(target);
-    controls.update();
-    const s = Math.max(size.x, size.z) * 1.5;
-    shadow.scale.set(s, s, 1);
-    key.position.set(-d * 0.6, h * 1.4, d * 0.9);
-    rim.position.set(d * 0.7, h * 1.1, -d * 1.0);
+  /* ---------- vẽ ---------- */
+  const nearest = i => {   // ảnh đã tải gần góc i nhất
+    const n = small.length;
+    for (let o = 0; o <= n / 2; o++) {
+      if (small[(i + o) % n]) return (i + o) % n;
+      if (small[(i - o + n) % n]) return (i - o + n) % n;
+    }
+    return -1;
+  };
+  function fit() {
+    const ar = cur.w / cur.h;
+    let fw = W * 0.96, fh = fw / ar;
+    if (fh > H * 0.96) { fh = H * 0.96; fw = fh * ar; }
+    return [fw, fh];
+  }
+  function clampPan() {
+    if (!cur) return;
+    const lim = Math.max(0, (zoom - 1) / 2 / zoom) * 1.05;
+    panX = Math.max(-lim, Math.min(lim, panX));
+    panY = Math.max(-lim, Math.min(lim, panY));
+  }
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!cur || !small.length) return;
+    const n = small.length, a = ((angle % n) + n) % n;
+    const i0 = Math.floor(a), i1 = (i0 + 1) % n, f = a - i0;
+    const [fw, fh] = fit();
+    const s = zoom;
+    const x = W / 2 - fw * s / 2 - panX * fw * s, y = H / 2 - fh * s / 2 - panY * fh * s;
+    const hi = zoom > 1.2;
+    const pick = i => {
+      if (hi) { wantLarge(i); const L = large.get(i); if (L) return L; }
+      const j = small[i] ? i : nearest(i);
+      return j >= 0 ? small[j] : null;
+    };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingQuality = 'high';
+    const A = pick(i0);
+    if (A) { ctx.globalAlpha = 1; ctx.drawImage(A, x, y, fw * s, fh * s); }
+    // hoà mờ sang góc kế tiếp khi đang quay (36 góc -> chuyển động liền mạch hơn)
+    if (f > 0.02 && !hi) {
+      const B = small[i1];
+      if (B && B !== A) { ctx.globalAlpha = f; ctx.drawImage(B, x, y, fw * s, fh * s); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- tương tác ---------- */
+  const pointers = new Map();
+  let last = null, pinch = null, lastTap = 0;
+  const pxPerFrame = () => Math.max(8, Math.min(22, W / 60));
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    touched = performance.now();
+    document.body.classList.add('cv-touched');
+    vel = 0;
+    if (pointers.size === 2) {
+      const [p, q] = [...pointers.values()];
+      pinch = { d: Math.hypot(p.x - q.x, p.y - q.y), z: zoom };
+    } else {
+      last = { x: e.clientX, y: e.clientY, t: performance.now() };
+      const now = performance.now();
+      if (now - lastTap < 300) setZoom(zoom > 1.2 ? 1 : 2.2, e);   // chạm / bấm đúp: phóng to tại điểm đó
+      lastTap = now;
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    touched = performance.now();
+    if (pinch && pointers.size === 2) {
+      const [p, q] = [...pointers.values()];
+      setZoom(pinch.z * Math.hypot(p.x - q.x, p.y - q.y) / pinch.d);
+      return;
+    }
+    if (!last) return;
+    const dx = e.clientX - last.x, dy = e.clientY - last.y, dt = Math.max(1, performance.now() - last.t);
+    last = { x: e.clientX, y: e.clientY, t: performance.now() };
+    if (zoom > 1.05) {   // đang phóng to: kéo để xem quanh
+      const [fw, fh] = fit();
+      panX -= dx / (fw * zoom);
+      panY -= dy / (fh * zoom);
+      clampPan();
+    } else {             // kéo sang phải -> mặt trước nhân vật trôi theo ngón tay sang phải
+      const d = dx / pxPerFrame();
+      angle += d;
+      vel = d / dt * 16;
+    }
+    dirty = true;
+  });
+  const up = e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (!pointers.size) last = null;
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    touched = performance.now();
+    setZoom(zoom * Math.exp(-e.deltaY * 0.0015), e);
+  }, { passive: false });
+
+  function setZoom(z, e) {
+    const nz = Math.max(1, Math.min(ZMAX, z));
+    if (e && cur) {   // giữ điểm dưới con trỏ đứng yên khi phóng
+      const r = canvas.getBoundingClientRect();
+      const [fw, fh] = fit();
+      const mx = (e.clientX - r.left - W / 2) / (fw * zoom) + panX;
+      const my = (e.clientY - r.top - H / 2) / (fh * zoom) + panY;
+      panX = mx - (e.clientX - r.left - W / 2) / (fw * nz);
+      panY = my - (e.clientY - r.top - H / 2) / (fh * nz);
+    }
+    zoom = nz;
+    if (zoom === 1) panX = panY = 0;
+    clampPan();
+    vel = 0;
+    document.body.classList.toggle('cv-zoomed', zoom > 1.05);
     dirty = true;
   }
-
-  function show(key2) {
-    const d = DATA.find(x => x.key === key2) || DATA[0];
-    if (!d) return;
-    currentKey = d.key;
-    const my = ++token;
-    document.body.style.setProperty('--accent', d.accent || '#c9b48a');
-    rim.color.set(d.accent || '#9fb8d9');
-    const ready = grp => {
-      if (my !== token) return;
-      if (current) scene.remove(current);
-      current = grp;
-      scene.add(grp);
-      frame(grp.userData.size);
-      loadBox.classList.remove('on');
-      document.body.classList.add('cv-ready');
-      if (SHOT) requestAnimationFrame(() => requestAnimationFrame(() => { window.SHOT_READY = true; }));
-    };
-    if (cache.has(d.key)) { ready(cache.get(d.key)); return; }
-    loadBox.classList.add('on');
-    loadBox.firstElementChild.textContent = 'Đang tải mô hình…';
-    loader.load(d.file, gltf => {
-      const grp = prep(gltf.scene);
-      cache.set(d.key, grp);
-      // giữ tối đa 3 mô hình, giải phóng cái cũ nhất (trừ cái đang hiện)
-      while (cache.size > 3) {
-        const [k0, g0] = cache.entries().next().value;
-        if (g0 === current || k0 === d.key) { cache.delete(k0); cache.set(k0, g0); break; }
-        cache.delete(k0);
-        dispose(g0);
-      }
-      ready(grp);
-    }, e => {
-      if (e.total) loadBox.firstElementChild.textContent = `Đang tải mô hình… ${Math.round(e.loaded / e.total * 100)}%`;
-    }, err => {
-      console.warn(err);
-      loadBox.firstElementChild.textContent = 'Không tải được mô hình';
-    });
-  }
-
-  function dispose(grp) {
-    grp.traverse(o => {
-      if (!o.isMesh) return;
-      o.geometry.dispose();
-      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
-        for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose();
-        m.dispose();
-      });
-    });
-  }
+  $$('[data-act]').forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.act;
+    touched = performance.now();
+    if (a === 'zin') setZoom(zoom * 1.4);
+    if (a === 'zout') setZoom(zoom / 1.4);
+    if (a === 'reset') { setZoom(1); angle = Math.round(angle / small.length) * small.length; }
+    if (a === 'spin') { spin = !spin; b.classList.toggle('on', spin); }
+  }));
 
   function resize() {
     const r = canvas.getBoundingClientRect();
-    renderer.setSize(r.width, r.height, false);
-    camera.aspect = r.width / Math.max(1, r.height);
-    camera.updateProjectionMatrix();
-    if (current) frame(current.userData.size);
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     dirty = true;
   }
   new ResizeObserver(resize).observe(canvas);
+  resize();
 
-  // người xem chạm vào -> dừng tự xoay; để yên 6 giây -> xoay tiếp
-  let idleT;
-  controls.addEventListener('start', () => {
-    controls.autoRotate = false;
-    document.body.classList.add('cv-touched');
-    clearTimeout(idleT);
-  });
-  controls.addEventListener('end', () => {
-    clearTimeout(idleT);
-    if (!reduce && !SHOT && spin) idleT = setTimeout(() => { controls.autoRotate = true; }, 6000);
-  });
-  controls.addEventListener('change', () => { dirty = true; });
-
-  let spin = !reduce;
-  const zoom = k => {
-    const dir = camera.position.clone().sub(controls.target);
-    const len = THREE.MathUtils.clamp(dir.length() * k, controls.minDistance, controls.maxDistance);
-    camera.position.copy(controls.target).add(dir.setLength(len));
-    controls.update();
-  };
-  $$('[data-act]').forEach(b => b.addEventListener('click', () => {
-    const a = b.dataset.act;
-    if (a === 'zin') zoom(0.8);
-    if (a === 'zout') zoom(1.25);
-    if (a === 'reset' && home) { camera.position.copy(home.pos); controls.target.copy(home.target); controls.update(); }
-    if (a === 'spin') { spin = !spin; controls.autoRotate = spin; b.classList.toggle('on', spin); }
-  }));
-
-  let visible = true;
+  let visible = true, prev = performance.now();
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-  (function loop() {
+  (function loop(t) {
     requestAnimationFrame(loop);
-    if (!visible || document.hidden) return;
-    const moving = controls.update();   // true khi còn quán tính / tự xoay
-    if (moving || dirty || controls.autoRotate) {
-      renderer.render(scene, camera);
-      dirty = false;
+    const dt = Math.min(0.05, (t - prev) / 1000 || 0);
+    prev = t;
+    if (!visible || document.hidden || !cur) return;
+    if (!pointers.size && Math.abs(vel) > 0.002) {   // quán tính sau khi thả tay
+      angle += vel;
+      vel *= Math.pow(0.04, dt);
+      dirty = true;
+    } else if (spin && !pointers.size && zoom === 1 && performance.now() - touched > 5000) {
+      angle += dt * small.length / AUTO_TURN;
+      dirty = true;
     }
-  })();
+    if (dirty) { draw(); dirty = false; }
+  })(performance.now());
 
-  window.CV = { show };
-}
-
-/* ---------- danh sách nhân vật ---------- */
-const list = $('#cv-list');
-const nameEl = $('#cv-name'), subEl = $('#cv-sub'), descEl = $('#cv-desc');
-function select(k, push = true) {
-  const d = DATA.find(x => x.key === k) || DATA[0];
-  if (!d) return;
-  $$('button', list).forEach(b => b.classList.toggle('on', b.dataset.key === d.key));
-  nameEl.textContent = d.name;
-  subEl.textContent = d.sub ? `${d.chapter} · ${d.sub}` : d.chapter;
-  descEl.textContent = d.desc || '';
-  document.title = `${d.name}${d.sub ? ' (' + d.sub + ')' : ''} — Thiết kế nhân vật`;
-  if (push) try { history.replaceState(null, '', '#' + d.key); } catch { }
-  const btn = $(`button[data-key="${d.key}"]`, list);
-  if (btn && push) btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
-  if (window.CV) window.CV.show(d.key);
-}
-list.addEventListener('click', e => {
-  const b = e.target.closest('button[data-key]');
-  if (b) select(b.dataset.key);
-});
-addEventListener('keydown', e => {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  const i = DATA.findIndex(x => x.key === (location.hash.slice(1) || DATA[0].key));
-  const j = (i + (e.key === 'ArrowRight' ? 1 : -1) + DATA.length) % DATA.length;
-  select(DATA[j].key);
-});
-select(SHOT || location.hash.slice(1) || (DATA[0] && DATA[0].key), false);
-if (SHOT) document.documentElement.classList.add('cv-shot');
+  /* ---------- danh sách nhân vật ---------- */
+  const list = $('#cv-list');
+  const nameEl = $('#cv-name'), subEl = $('#cv-sub'), descEl = $('#cv-desc');
+  // tên luôn một dòng: tên dài (Chuồn Chuồn, Bướm Đêm) thu nhỏ cho vừa cột bên trái
+  function fitName() {
+    nameEl.style.fontSize = '';
+    const room = nameEl.parentElement.clientWidth - 8, w = nameEl.offsetWidth;
+    if (room > 0 && w > room) nameEl.style.fontSize = (parseFloat(getComputedStyle(nameEl).fontSize) * room / w).toFixed(1) + 'px';
+  }
+  if (document.fonts) document.fonts.ready.then(fitName);
+  addEventListener('resize', fitName);
+  function select(k, push = true) {
+    const d = DATA.find(x => x.key === k) || DATA[0];
+    if (!d) return;
+    $$('button', list).forEach(b => b.classList.toggle('on', b.dataset.key === d.key));
+    nameEl.textContent = d.name;
+    fitName();
+    subEl.textContent = d.chapter;
+    descEl.textContent = d.desc || '';
+    document.body.style.setProperty('--accent', d.accent || '#c9b48a');
+    document.title = `${d.name} — Thiết kế nhân vật`;
+    if (push) try { history.replaceState(null, '', '#' + d.key); } catch { }
+    const btn = $(`button[data-key="${d.key}"]`, list);
+    if (btn && push) btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    if (cur && cur.key === d.key) return;
+    cur = d;
+    angle = 0; vel = 0; zoom = 1; panX = panY = 0;
+    document.body.classList.remove('cv-zoomed');
+    loadSmall(d);
+  }
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button[data-key]');
+    if (b) select(b.dataset.key);
+  });
+  addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = Math.max(0, DATA.findIndex(x => x === cur));
+    select(DATA[(i + (e.key === 'ArrowRight' ? 1 : -1) + DATA.length) % DATA.length].key);
+  });
+  addEventListener('hashchange', () => select(decodeURIComponent(location.hash.slice(1)), false));
+  select(decodeURIComponent(location.hash.slice(1)) || (DATA[0] && DATA[0].key), false);
+})();

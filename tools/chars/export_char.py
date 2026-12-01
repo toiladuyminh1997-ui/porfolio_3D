@@ -1,4 +1,7 @@
-"""Xuất một nhân vật (file .blend thường, KHÔNG phải file rig) thành GLB thật nhẹ cho trang "Thiết kế nhân vật".
+"""(Bản v42 — trình xem GLB thời gian thực, nay đã thay bằng ảnh xoay render sẵn: render_turntable.py + pack_turntable.py.
+GLB vẫn giữ trong src/models/chars/ vì bản lưu docs/v42 dùng.)
+
+Xuất một nhân vật (file .blend thường, KHÔNG phải file rig) thành GLB thật nhẹ cho trang "Thiết kế nhân vật".
 
     blender -b --factory-startup <nguồn.blend> -P export_char.py -- <key>
 
