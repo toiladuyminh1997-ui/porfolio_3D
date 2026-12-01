@@ -34,7 +34,7 @@
   color-scheme: dark;   /* sách chủ ý chỉ có giao diện tối (trang đọc có nút chuyển nền giấy) */
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* Chrome Android / Safari: không tự phóng chữ */
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font-family: var(--ui); -webkit-font-smoothing: antialiased;
@@ -476,7 +476,7 @@ a.toc-row:hover .toc-t { transform: translateX(1.2rem); color: var(--accent); }
   @keyframes cut-breathe { from { scale: 1 1; rotate: -.25deg; } to { scale: 1.006 1.014; rotate: .3deg; } }
   /* chữ hiện dần từng dòng, lần đầu tới trang */
   .mv .sp-ln {
-    opacity: 0; translate: 0 .5em;
+    opacity: 0; translate: 0 calc(.5em / var(--k, 1));
     transition: opacity .8s var(--ease), translate .8s var(--ease); transition-delay: calc(var(--i, 0) * 16ms + .35s);
   }
   .mv.seen .sp-ln { opacity: 1; translate: none; }
@@ -588,11 +588,18 @@ html.mode-book { overflow: hidden; }
 }
 .sp-el, .sp-ln { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); }
 .sp-el { height: calc(var(--h) * 1%); }
+.sp-vec { pointer-events: none; }   /* icon vector chân trang (lợn rừng / quạ), hình = mask SVG, màu = background */
 .sp-img img { display: block; width: 100%; height: 100%; max-width: none; }
 .sp-blk { display: contents; }
+/* Mỗi dòng dàn ở cỡ --k lần rồi thu về đúng cỡ bằng transform: trên điện thoại chữ thật chỉ 3–7px, trình duyệt
+   có cỡ chữ tối thiểu / tự phóng chữ (Chrome Android, Samsung Internet, tăng cỡ chữ hệ thống) sẽ ép chữ to ra
+   -> dòng tràn, đè lệch nhau. Dàn ở cỡ lớn thì không chạm ngưỡng đó; vị trí và bề ngang vẫn đúng bản in. */
 .sp-ln {
-  z-index: 100; white-space: nowrap; font-size: calc(var(--s) * 1cqw); line-height: calc(var(--lh) * 1cqw);
-  height: calc(var(--lh) * 1cqw); font-family: "Aptima", "Optima", "Segoe UI", sans-serif; letter-spacing: 0;
+  --k: 8;
+  z-index: 100; white-space: nowrap; font-size: calc(var(--s) * 1cqw * var(--k)); line-height: calc(var(--lh) * 1cqw * var(--k));
+  width: calc(var(--w) * 1% * var(--k)); height: calc(var(--lh) * 1cqw * var(--k));
+  transform: scale(calc(1 / var(--k))); transform-origin: 0 0;
+  font-family: "Aptima", "Optima", "Segoe UI", sans-serif; letter-spacing: 0;
 }
 .sp-ln.j { text-align: justify; text-align-last: justify; }
 .f-lo { font-family: "Lora", Georgia, serif; }

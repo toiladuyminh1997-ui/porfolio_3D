@@ -157,7 +157,8 @@
    "src": "huong/huong2.blend1",
    "desc": "Đôi cánh trắng trải trên tuyết, giữa những bụi hoa.",
    "tris": 110000,
-   "ch": 6
+   "ch": 6,
+   "src_prefer": "huong/huong2.blend"
   },
   {
    "key": "thyra",
@@ -170,6 +171,15 @@
    "ch": 7
   },
   {
+   "key": "dagny",
+   "name": "Dagny",
+   "model": "Dung",
+   "chapter": "Chương 7 · Khúc Hát Ru Của Đại Dương",
+   "ch": 7,
+   "src": "dung/full dung.blend",
+   "desc": "Nàng tiên cá đuôi xanh, chị gái của Thyra, hay ngồi chải mái tóc xanh băng bằng chiếc lược xương cá."
+  },
+  {
    "key": "nheil",
    "name": "Nheil",
    "model": "Nhi (bình thường 2)",
@@ -178,7 +188,18 @@
    "desc": "Chủ nhân tòa tháp vỏ ốc dưới đáy vực.",
    "tris": 100000,
    "ch": 8,
-   "rest_pose": true
+   "rest_pose": true,
+   "sub": "thường phục"
+  },
+  {
+   "key": "nheil-giap",
+   "name": "Nheil",
+   "sub": "bộ giáp",
+   "model": "Nhi (full 2)",
+   "chapter": "Chương 8 · Sợi Tơ Đáy Vực",
+   "ch": 8,
+   "src": "nhi/nhi full 2.blend",
+   "desc": "Cánh tay bọc giáp, đám xúc tu đen nhánh, sống trong vỏ ốc dưới đáy vực."
   },
   {
    "key": "odin",

@@ -39,6 +39,54 @@ class SpreadBuilder:
             for x in {i['xref'] for i in pg.get_image_info(xrefs=True)}:
                 cnt[x] = cnt.get(x, 0) + 1
         self.paper = {x for x, n in cnt.items() if n > 0.3 * self.doc.page_count}
+        self.vec_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site', 'img', 'vec')
+        self.vec_seen = {}
+
+    def _vector(self, d):
+        """Hình vector nhỏ của PDF (icon chân trang...) -> file SVG dùng chung site/img/vec/<md5>.svg (chỉ hình,
+        màu tô bằng CSS: background + mask), các trang có cùng hình dùng lại một file. Trả về URL hoặc None."""
+        r = d['rect']
+        f = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
+        P = lambda p: f'{f(p.x - r.x0)} {f(p.y - r.y0)}'
+        out, cur = [], None
+        for it in d['items']:
+            k = it[0]
+            if k == 'l':
+                if cur is None or abs(it[1].x - cur.x) + abs(it[1].y - cur.y) > 1e-3:
+                    out.append('M' + P(it[1]))
+                out.append('L' + P(it[2]))
+                cur = it[2]
+            elif k == 'c':
+                if cur is None or abs(it[1].x - cur.x) + abs(it[1].y - cur.y) > 1e-3:
+                    out.append('M' + P(it[1]))
+                out.append('C' + ' '.join(P(q) for q in it[2:5]))
+                cur = it[4]
+            elif k == 're':
+                q = it[1]
+                out.append(f'M{f(q.x0 - r.x0)} {f(q.y0 - r.y0)}H{f(q.x1 - r.x0)}V{f(q.y1 - r.y0)}H{f(q.x0 - r.x0)}Z')
+                cur = None
+            elif k == 'qu':
+                q = it[1]
+                out.append('M' + P(q.ul) + 'L' + P(q.ur) + 'L' + P(q.lr) + 'L' + P(q.ll) + 'Z')
+                cur = None
+        if not out:
+            return None
+        if d.get('closePath'):
+            out.append('Z')
+        rule = ' fill-rule="evenodd"' if d.get('even_odd') else ''
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {f(r.width)} {f(r.height)}" preserveAspectRatio="none">'
+               f'<path{rule} d="{"".join(out)}"/></svg>')
+        if svg not in self.vec_seen:
+            import hashlib
+            name = 'vec/' + hashlib.md5(svg.encode()).hexdigest()[:12] + '.svg'
+            os.makedirs(self.vec_dir, exist_ok=True)
+            fp = os.path.join(self.vec_dir, os.path.basename(name))
+            if not os.path.exists(fp):
+                open(fp, 'w', encoding='utf8').write(svg)
+            self.vec_seen[svg] = name
+        name = self.vec_seen[svg]
+        self.used.add(name)
+        return self.img_url(name)
 
     # ------------------------------------------------------------------
     def spread(self, pno):
@@ -59,9 +107,22 @@ class SpreadBuilder:
             img_pi = list(range(len(infos)))
         fills = []
 
-        # mảng màu lớn (nền trang mở chương...)
+        # mảng màu lớn (nền trang mở chương...) + hình vector nhỏ (icon lợn rừng / quạ ở chân trang)
         for d in page.get_drawings():
             fill, r = d.get('fill'), d['rect']
+            if fill and r.width * r.height < 0.01 * W * H and r.width > 0.5 and r.height > 0.5:
+                url = self._vector(d)
+                if url:
+                    rgb = '#%02x%02x%02x' % tuple(round(c * 255) for c in fill)
+                    op = d.get('fill_opacity', 1) or 1
+                    pi = next((k for k, (i, b) in enumerate(paths) if max(abs(b[0] - r.x0), abs(b[1] - r.y0),
+                                                                           abs(b[2] - r.x1), abs(b[3] - r.y1)) < 1.5), None)
+                    pi = paths.pop(pi)[0] if pi is not None else -1
+                    m = f'url({url}) 0 0/100% 100% no-repeat'
+                    fills.append((pi, f'<div class="sp-el sp-vec" style="--x:{X(r.x0)};--y:{Y(r.y0)};--w:{X(r.width)};'
+                                      f'--h:{Y(r.height)};background:{rgb};opacity:{op:.3f};-webkit-mask:{m};mask:{m};'
+                                      f'z-index:{{z}}"></div>'))
+                continue
             if not fill or r.width * r.height < 0.01 * W * H:
                 continue
             if min(fill) > 0.97:   # nền trắng = giấy, bỏ
@@ -169,7 +230,7 @@ class SpreadBuilder:
                     t = html.escape(s['text'])
                     st = []
                     if abs(s['size'] - size) > 0.3:
-                        st.append(f'font-size:{C(s["size"])}cqw')
+                        st.append(f'font-size:calc({C(s["size"])}cqw*var(--k,1))')   # --k: dòng dàn ở cỡ lớn rồi thu nhỏ (style.css)
                     if s['color'] != main['color']:
                         st.append(f'color:{_hex(s["color"])}')
                     sc = []

@@ -74,10 +74,13 @@ def characters():
         if not os.path.exists(meta):
             continue
         m = json.load(open(meta))
-        thumb = os.path.exists(os.path.join(CHARS_DIR, c['key'] + '.webp'))
+        v = 2 if 'd' in m else 1   # 2: bộ 72 góc d_/m_/z_ (camera quay quanh); 1: bộ 36 góc cũ s_/l_ (v43)
+        if v == 1:
+            print('  còn dùng ảnh xoay cũ (36 góc):', c['key'])
+        thumb =os.path.exists(os.path.join(CHARS_DIR, c['key'] + '.webp'))
         out.append({'key': c['key'], 'name': c['name'], 'sub': c.get('sub', ''), 'chapter': c['chapter'],
                     'desc': c.get('desc', ''), 'accent': acc.get(str(c.get('ch')), '#c9b48a'),
-                    'base': u_model(f'chars/{c["key"]}/'), 'n': m['n'], 'w': m['w'], 'h': m['h'],
+                    'base': u_model(f'chars/{c["key"]}/'), 'n': m['n'], 'w': m['w'], 'h': m['h'], 'v': v,
                     'thumb': u_model(f'chars/{c["key"]}.webp') if thumb else ''})
     return out
 
@@ -766,7 +769,7 @@ def build_characters(chars):
     <div class="cv-hint"><span class="h-mouse">Kéo để xoay · Cuộn để phóng to</span><span class="h-touch">Vuốt để xoay · Chụm hai ngón để phóng to</span><span class="h-zoom">Kéo để xem quanh · Bấm đúp để thu nhỏ</span></div>
     <div class="cv-tools" role="group" aria-label="Điều khiển">
       <button data-act="zin" aria-label="Phóng to">+</button><button data-act="zout" aria-label="Thu nhỏ">−</button>
-      <button data-act="reset" aria-label="Về góc nhìn ban đầu">⟲</button><button data-act="spin" class="on" aria-label="Tự xoay">↻</button>
+      <button data-act="reset" aria-label="Về góc nhìn ban đầu">⟲</button>
     </div>
   </div>
   <aside class="cv-side">
@@ -780,9 +783,13 @@ def build_characters(chars):
   </aside>
 </main>
 '''
-    data = [{k: c[k] for k in ('key', 'name', 'chapter', 'desc', 'accent', 'base', 'n', 'w', 'h')} for c in chars]
+    data = [{k: c[k] for k in ('key', 'name', 'chapter', 'desc', 'accent', 'base', 'n', 'w', 'h', 'v')} for c in chars]
     first = chars[0]
-    scripts = (f'<link rel="preload" as="image" href="{first["base"]}s_00.webp">'
+    # ảnh góc đầu: bộ điện thoại (m_) / máy tính (d_) — cùng điều kiện PHONE trong chars.js
+    pre = ((f'<link rel="preload" as="image" href="{first["base"]}m_00.webp" media="(max-width: 860px), (orientation: portrait)">'
+            f'<link rel="preload" as="image" href="{first["base"]}d_00.webp" media="(min-width: 861px) and (orientation: landscape)">')
+           if first['v'] == 2 else f'<link rel="preload" as="image" href="{first["base"]}s_00.webp">')
+    scripts = (pre +
                f'<script>window.CHARS={json.dumps(data, ensure_ascii=False)};</script>'
                f'<script src="{u_asset("chars.js")}" defer></script>')
     out = page(f'Thiết kế nhân vật — {BOOK["title"]}', body, 'chars-page', '', scripts)

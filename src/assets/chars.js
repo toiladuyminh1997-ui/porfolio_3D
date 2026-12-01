@@ -1,39 +1,43 @@
 /* Trang "Thiết kế nhân vật": ảnh xoay 360° render sẵn bằng Cycles (tools/chars/render_turntable.py) —
    đúng ánh sáng studio / HDRI của file .blend từng nhân vật, nên giống hệt các ảnh render mẫu.
-   - Kéo ngang để xoay (có quán tính), tự xoay chậm khi để yên; giữa hai góc liền nhau ảnh được hoà mờ cho mượt.
-   - Cuộn chuột / chụm hai ngón / nút +− để phóng to; khi phóng to, kéo để xem quanh và tải bản ảnh nét của góc đang xem.
-   - Ảnh nhỏ (s_XX) của nhân vật được tải khi chọn, theo thứ tự rải đều các góc để xoay được ngay; ảnh lớn (l_XX) chỉ khi phóng to.
+   - 72 góc (5°/góc). Kéo ngang để xoay (có đà nhẹ khi thả tay); không tự xoay.
+   - Máy tính: bộ d_XX (≤1200x1100); điện thoại / màn dọc: bộ m_XX (≤760x760) cho nhẹ và mượt.
+   - Cuộn chuột / chụm hai ngón / nút +− để phóng to: tải bản nét đầy đủ z_XX của góc đang xem.
+   - Ảnh được giải mã trước (img.decode) rồi mới dùng -> kéo không bị khựng vì giải mã giữa chừng.
    Không dùng WebGL: chỉ một <canvas> 2D. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const DATA = window.CHARS || [];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = $('#cv-canvas'), ctx = canvas.getContext('2d');
   const loadBox = $('#cv-load'), loadTxt = loadBox.firstElementChild;
+  const PHONE = matchMedia('(max-width: 860px), (orientation: portrait)').matches;   // = media của <link preload>
+  const SET = PHONE ? 'm' : 'd';
+  const LANES = PHONE ? 4 : 6;   // số ảnh tải song song
 
-  const AUTO_TURN = 11;        // giây cho một vòng tự xoay
   const ZMAX = 4;
-  let cur = null, small = [], large = new Map(), token = 0;
+  let cur = null, frames = [], big = new Map(), token = 0, got = 0;
   let angle = 0, vel = 0, zoom = 1, panX = 0, panY = 0;   // pan: lệch tâm, theo phần của khung ảnh
-  let spin = !reduce, touched = 0, dirty = true;
+  let dirty = true;
   let W = 1, H = 1, dpr = 1;
 
   /* ---------- tải ảnh ---------- */
   const url = (d, kind, i) => `${d.base}${kind}_${String(i).padStart(2, '0')}.webp`;
-  const order = n => {   // 0, n/4, n/2, 3n/4, rồi chia đôi dần: xoay được (thô) ngay khi mới tải vài ảnh
+  const order = n => {   // 0, n/2, n/4, 3n/4… chia đôi dần: kéo xoay được (thô) ngay khi mới có vài góc
     const out = [], seen = new Set();
     for (let step = n; step >= 1; step = Math.floor(step / 2)) {
       for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); out.push(i); }
       if (step === 1) break;
     }
+    for (let i = 0; i < n; i++) if (!seen.has(i)) out.push(i);
     return out;
   };
-  function loadSmall(d) {
+  const ready = im => (im.decode ? im.decode().catch(() => { }) : Promise.resolve()).then(() => im);
+  function loadFrames(d) {
     const my = ++token;
-    small = new Array(d.n).fill(null);
-    large = new Map();
-    let got = 0;
+    frames = new Array(d.n).fill(null);
+    big = new Map();
+    got = 0;
     loadBox.classList.add('on');
     loadTxt.textContent = 'Đang tải ảnh xoay…';
     const q = order(d.n);
@@ -43,34 +47,34 @@
       const i = q[k++];
       const im = new Image();
       im.decoding = 'async';
-      im.onload = () => {
+      im.onload = () => ready(im).then(() => {
         if (my !== token) return;
-        small[i] = im;
+        frames[i] = im;
         got++;
         dirty = true;
         loadTxt.textContent = `Đang tải ảnh xoay… ${Math.round(got / d.n * 100)}%`;
-        if (got >= Math.min(d.n, 4)) loadBox.classList.remove('on');
+        if (got >= Math.min(d.n, 8)) loadBox.classList.remove('on');
         next();
-      };
+      });
       im.onerror = next;
-      im.src = url(d, 's', i);
+      im.src = url(d, d.v === 2 ? SET : 's', i);   // v1: bộ 36 góc cũ (s_ / l_)
     };
-    for (let c = 0; c < 4; c++) next();   // 4 luồng tải song song
+    for (let c = 0; c < LANES; c++) next();
   }
-  function wantLarge(i) {
-    if (!cur || large.has(i)) return;
+  function wantBig(i) {
+    if (!cur || big.has(i)) return;
     const im = new Image();
-    large.set(i, null);
-    im.onload = () => { large.set(i, im); dirty = true; };
-    im.src = url(cur, 'l', i);
+    big.set(i, null);
+    im.onload = () => ready(im).then(() => { big.set(i, im); dirty = true; });
+    im.src = url(cur, cur.v === 2 ? 'z' : 'l', i);
   }
 
   /* ---------- vẽ ---------- */
   const nearest = i => {   // ảnh đã tải gần góc i nhất
-    const n = small.length;
+    const n = frames.length;
     for (let o = 0; o <= n / 2; o++) {
-      if (small[(i + o) % n]) return (i + o) % n;
-      if (small[(i - o + n) % n]) return (i - o + n) % n;
+      if (frames[(i + o) % n]) return (i + o) % n;
+      if (frames[(i - o + n) % n]) return (i - o + n) % n;
     }
     return -1;
   };
@@ -86,42 +90,45 @@
     panX = Math.max(-lim, Math.min(lim, panX));
     panY = Math.max(-lim, Math.min(lim, panY));
   }
+  const smooth = t => t * t * (3 - 2 * t);
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (!cur || !small.length) return;
-    const n = small.length, a = ((angle % n) + n) % n;
-    const i0 = Math.floor(a), i1 = (i0 + 1) % n, f = a - i0;
+    if (!cur || !frames.length) return;
+    const n = frames.length, a = ((angle % n) + n) % n;
+    const i0 = Math.floor(a) % n, i1 = (i0 + 1) % n;
     const [fw, fh] = fit();
     const s = zoom;
     const x = W / 2 - fw * s / 2 - panX * fw * s, y = H / 2 - fh * s / 2 - panY * fh * s;
-    const hi = zoom > 1.2;
-    const pick = i => {
-      if (hi) { wantLarge(i); const L = large.get(i); if (L) return L; }
-      const j = small[i] ? i : nearest(i);
-      return j >= 0 ? small[j] : null;
-    };
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    const A = pick(i0);
-    if (A) { ctx.globalAlpha = 1; ctx.drawImage(A, x, y, fw * s, fh * s); }
-    // hoà mờ sang góc kế tiếp khi đang quay (36 góc -> chuyển động liền mạch hơn)
-    if (f > 0.02 && !hi) {
-      const B = small[i1];
-      if (B && B !== A) { ctx.globalAlpha = f; ctx.drawImage(B, x, y, fw * s, fh * s); }
+    if (zoom > 1.15) {   // phóng to: một góc (gần nhất), bản nét z_ khi đã tải xong
+      const i = Math.round(a) % n;
+      wantBig(i);
+      const j = frames[i] ? i : nearest(i);
+      const im = big.get(i) || (j >= 0 ? frames[j] : null);
+      if (im) ctx.drawImage(im, x, y, fw * s, fh * s);
+      return;
     }
+    // hai góc liền nhau cách 5°: chỉ hoà mờ ở khoảng giữa (không thấy bóng đôi), còn lại hiện đúng một ảnh
+    const f = smooth(Math.max(0, Math.min(1, (a - Math.floor(a) - 0.3) / 0.4)));
+    let A = frames[i0], B = frames[i1];
+    if (!A && !B) { const j = nearest(f < 0.5 ? i0 : i1); A = j >= 0 ? frames[j] : null; }
+    if (A && (f < 1 || !B)) { ctx.globalAlpha = 1; ctx.drawImage(A, x, y, fw * s, fh * s); }
+    if (B && (f > 0 || !A)) { ctx.globalAlpha = A ? f : 1; ctx.drawImage(B, x, y, fw * s, fh * s); }
     ctx.globalAlpha = 1;
   }
 
   /* ---------- tương tác ---------- */
   const pointers = new Map();
   let last = null, pinch = null, lastTap = 0;
-  const pxPerFrame = () => Math.max(8, Math.min(22, W / 60));
+  // một vòng = kéo khoảng 1,3 lần bề ngang khung (72 góc)
+  const pxPerFrame = () => Math.max(4, Math.min(14, W * 1.3 / (frames.length || 72)));
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    touched = performance.now();
     document.body.classList.add('cv-touched');
     vel = 0;
     if (pointers.size === 2) {
@@ -137,15 +144,15 @@
   canvas.addEventListener('pointermove', e => {
     if (!pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    touched = performance.now();
     if (pinch && pointers.size === 2) {
       const [p, q] = [...pointers.values()];
       setZoom(pinch.z * Math.hypot(p.x - q.x, p.y - q.y) / pinch.d);
       return;
     }
     if (!last) return;
-    const dx = e.clientX - last.x, dy = e.clientY - last.y, dt = Math.max(1, performance.now() - last.t);
-    last = { x: e.clientX, y: e.clientY, t: performance.now() };
+    const now = performance.now();
+    const dx = e.clientX - last.x, dy = e.clientY - last.y, dt = Math.max(1, now - last.t);
+    last = { x: e.clientX, y: e.clientY, t: now };
     if (zoom > 1.05) {   // đang phóng to: kéo để xem quanh
       const [fw, fh] = fit();
       panX -= dx / (fw * zoom);
@@ -154,20 +161,22 @@
     } else {             // kéo sang phải -> mặt trước nhân vật trôi theo ngón tay sang phải
       const d = dx / pxPerFrame();
       angle += d;
-      vel = d / dt * 16;
+      vel = 0.7 * vel + 0.3 * (d / dt * 16);   // vận tốc làm mượt (góc / khung 60Hz) cho đà khi thả tay
     }
     dirty = true;
   });
   const up = e => {
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
-    if (!pointers.size) last = null;
+    if (!pointers.size) {
+      if (last && performance.now() - last.t > 80) vel = 0;   // giữ yên rồi mới thả: không trôi
+      last = null;
+    }
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    touched = performance.now();
     setZoom(zoom * Math.exp(-e.deltaY * 0.0015), e);
   }, { passive: false });
 
@@ -183,6 +192,7 @@
     }
     zoom = nz;
     if (zoom === 1) panX = panY = 0;
+    else angle = Math.round(angle);   // phóng to: dừng đúng một góc
     clampPan();
     vel = 0;
     document.body.classList.toggle('cv-zoomed', zoom > 1.05);
@@ -190,11 +200,9 @@
   }
   $$('[data-act]').forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.act;
-    touched = performance.now();
     if (a === 'zin') setZoom(zoom * 1.4);
     if (a === 'zout') setZoom(zoom / 1.4);
-    if (a === 'reset') { setZoom(1); angle = Math.round(angle / small.length) * small.length; }
-    if (a === 'spin') { spin = !spin; b.classList.toggle('on', spin); }
+    if (a === 'reset') { setZoom(1); vel = 0; angle = Math.round(angle / (frames.length || 1)) * frames.length; dirty = true; }
   }));
 
   function resize() {
@@ -214,12 +222,16 @@
     const dt = Math.min(0.05, (t - prev) / 1000 || 0);
     prev = t;
     if (!visible || document.hidden || !cur) return;
-    if (!pointers.size && Math.abs(vel) > 0.002) {   // quán tính sau khi thả tay
-      angle += vel;
-      vel *= Math.pow(0.04, dt);
+    if (!pointers.size && Math.abs(vel) > 0.01) {   // đà ngắn sau khi thả tay, tắt hẳn sau chừng nửa giây
+      angle += vel * dt * 60;
+      vel *= Math.pow(0.006, dt);
+      if (Math.abs(vel) <= 0.01) vel = 0;
       dirty = true;
-    } else if (spin && !pointers.size && zoom === 1 && performance.now() - touched > 5000) {
-      angle += dt * small.length / AUTO_TURN;
+    } else if (!pointers.size && zoom === 1 && Math.abs(angle - Math.round(angle)) > 0.001) {
+      // dừng giữa hai góc: trượt nhẹ về góc gần nhất -> luôn dừng ở một ảnh nét, không hoà mờ
+      const tgt = Math.round(angle);
+      angle += (tgt - angle) * Math.min(1, dt * 12);
+      if (Math.abs(tgt - angle) < 0.002) angle = tgt;
       dirty = true;
     }
     if (dirty) { draw(); dirty = false; }
@@ -253,7 +265,7 @@
     cur = d;
     angle = 0; vel = 0; zoom = 1; panX = panY = 0;
     document.body.classList.remove('cv-zoomed');
-    loadSmall(d);
+    loadFrames(d);
   }
   list.addEventListener('click', e => {
     const b = e.target.closest('button[data-key]');

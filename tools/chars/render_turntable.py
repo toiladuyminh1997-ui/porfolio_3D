@@ -3,12 +3,12 @@
 
     blender -b --factory-startup <nguồn.blend> -P render_turntable.py -- <key> [N=36] [W=900] [H=1200] [SPP=128] [ONLY=0,9]
 
-Camera + đèn + World đứng yên, nhân vật quay quanh trục đứng (một Empty làm trục) -> mọi góc đều được chiếu
-sáng như ảnh chính diện. Khung hình tính theo hộp bao của nhân vật ở MỌI góc quay (không bị cắt khi xoay).
+Nhân vật đứng yên đúng như trong file; camera + đèn + World HDRI cùng quay quanh trục đứng của nhân vật
+-> mọi góc đều được chiếu sáng như ảnh chính diện, vải mô phỏng / lông / ràng buộc không bị tách. Khung hình tính theo hộp bao của nhân vật ở MỌI góc quay (không bị cắt khi xoay).
 Ảnh PNG (RGBA) -> tools/chars/_work/frames/<key>/f_XX.png ; tools/chars/pack_turntable.py đổi sang WebP cho web.
 """
 import bpy, json, math, os, re, sys, ctypes
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Euler
 
 try:   # không làm đơ máy người dùng
     ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x40)
@@ -247,9 +247,8 @@ for o in sc.objects:
 # lông particle chải về phía trước (chỉ đẹp khi nhìn chính diện, xoay sang bên thành vệt ngang): tắt khi render xoay
 HIDE_HAIR = [re.compile(p, re.I) for p in C.get('hide_hair', [])] + ([re.compile('.')] if OPT.get('NOHAIR') else [])
 for o in chars:
-    # Hair Dynamics: bộ nhớ đệm mô phỏng lưu toạ độ THẾ GIỚI -> thân xoay mà ngọn lông đứng yên = vệt ngang dài
-    # (Halina, Mira, Bướm Đêm). Tắt mô phỏng: lông về dáng chải gốc và xoay cùng thân.
-    for m in o.modifiers:
+    # Hair Dynamics giữ nguyên như file (camera quay quanh nên lông mô phỏng vẫn đúng chỗ); HAIRDYN=0 để tắt
+    for m in o.modifiers if OPT.get('HAIRDYN') == '0' else []:
         if m.type == 'PARTICLE_SYSTEM' and m.particle_system.settings.type == 'HAIR' and m.particle_system.use_hair_dynamics:
             m.particle_system.use_hair_dynamics = False
             log('tắt Hair Dynamics', o.name, m.particle_system.settings.name)
@@ -301,21 +300,10 @@ if 'DRY' in OPT:   # DRY=1: chỉ chọn phần nhân vật + tính khung, khôn
     log('XONG thử khung')
     os._exit(0)
 
-# ---------------------------------------------------------------- trục quay
-pivot = bpy.data.objects.new('TT_PIVOT', None)
-sc.collection.objects.link(pivot)
-pivot.location = (cx, cy, lo.z)
-vl.update()
-inv = pivot.matrix_world.inverted()
-for o in sc.objects:
-    if o.type in ('CAMERA', 'LIGHT') or o == pivot or o.parent is not None:
-        continue
-    mw = o.matrix_world.copy()
-    o.parent = pivot
-    o.matrix_parent_inverse = inv
-    o.matrix_world = mw
-
 # ---------------------------------------------------------------- camera chính diện (nhân vật nhìn về -Y)
+# KHÔNG xoay nhân vật: vải mô phỏng (Cloth), lông có Hair Dynamics, ràng buộc... lưu theo toạ độ thế giới nên
+# đứng yên khi thân xoay -> quần áo tách khỏi người. Thay vào đó CAMERA + ĐÈN + HDRI cùng quay quanh trục đứng
+# của nhân vật: ánh sáng ở mọi góc vẫn y như ảnh chính diện, nhân vật giữ nguyên như trong file.
 cam_d = bpy.data.cameras.new('TT_CAM')
 cam_d.lens = float(C.get('lens', 70))
 cam_d.sensor_fit = 'VERTICAL'
@@ -326,11 +314,51 @@ hfov = 2 * math.atan(math.tan(vfov / 2) * W / H)
 margin = float(C.get('margin', 1.06))
 dist = max((h / 2) * margin / math.tan(vfov / 2), r * margin / math.tan(hfov / 2)) + r
 aim_z = lo.z + h * 0.5
-cam.location = (cx, cy - dist, aim_z)
-cam.rotation_euler = (math.radians(90), 0, 0)
 cam_d.clip_start = max(0.01, dist / 200)
 cam_d.clip_end = dist * 10
 sc.camera = cam
+CAM0 = Matrix.Translation((cx, cy - dist, aim_z)) @ Euler((math.radians(90), 0, 0)).to_matrix().to_4x4()
+
+# đèn của file (đang bật khi render mẫu) + vật phát sáng làm đèn studio (mặt phẳng emission ngoài nhân vật)
+movers = [o for o in sc.objects if o.type == 'LIGHT' and not o.hide_render]
+M0 = {o.name: o.matrix_world.copy() for o in movers}
+log('đèn quay theo camera:', [o.name for o in movers])
+
+# World: chèn Vector Rotate (trục Z) ngay sau toạ độ hướng nhìn -> HDRI / bầu trời quay cùng camera
+wrot = []
+wd = sc.world
+if wd and wd.use_nodes and wd.node_tree:
+    nt = wd.node_tree
+    def _vr():
+        v = nt.nodes.new('ShaderNodeVectorRotate')
+        v.rotation_type = 'Z_AXIS'
+        wrot.append(v)
+        return v
+    for l in list(nt.links):
+        if l.from_node.type == 'TEX_COORD' and l.from_socket.name in ('Generated', 'Object', 'Normal'):
+            src, dst = l.from_socket, l.to_socket
+            nt.links.remove(l)
+            v = _vr()
+            nt.links.new(src, v.inputs['Vector'])
+            nt.links.new(v.outputs['Vector'], dst)
+    for nd in list(nt.nodes):
+        if nd.type in ('TEX_ENVIRONMENT', 'TEX_SKY') and not nd.inputs['Vector'].is_linked:
+            tc = nt.nodes.new('ShaderNodeTexCoord')
+            v = _vr()
+            nt.links.new(tc.outputs['Generated'], v.inputs['Vector'])
+            nt.links.new(v.outputs['Vector'], nd.inputs['Vector'])
+log('World quay:', len(wrot), 'chỗ')
+
+
+def orbit(phi):
+    """camera, đèn, World quay góc phi quanh trục đứng qua tâm nhân vật"""
+    Rz = Matrix.Translation((cx, cy, 0)) @ Matrix.Rotation(phi, 4, 'Z') @ Matrix.Translation((-cx, -cy, 0))
+    cam.matrix_world = Rz @ CAM0
+    for o in movers:
+        o.matrix_world = Rz @ M0[o.name]
+    for v in wrot:   # nhìn theo hướng d sau khi quay = hướng Rz(-phi)·d của HDRI gốc
+        v.inputs['Angle'].default_value = -phi
+
 
 # ---------------------------------------------------------------- render
 R = sc.render
@@ -360,7 +388,8 @@ sc.render.use_motion_blur = False
 angles = ONLY if ONLY is not None else range(N)
 import time
 for i in angles:
-    pivot.rotation_euler = (0, 0, 2 * math.pi * i / N)
+    # góc i: xem nhân vật như khi nó quay +i/N vòng (cùng chiều với bản cũ) = camera quay -i/N vòng
+    orbit(-2 * math.pi * i / N)
     R.filepath = os.path.join(OUT, f'f_{i:02d}.png')
     t = time.time()
     bpy.ops.render.render(write_still=True)
