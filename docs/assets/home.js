@@ -217,7 +217,7 @@
   // chữ trượt lên khi cuộn tới (kiểu "appear-fade-up" của Dogstudio)
   if ($('#boar')) {
     intro.from('.hero-intro', { opacity: 0, y: 30, duration: 1.4 }, 1.4);
-    $$('.toc-head h2, .toc-head span, .foot > div').forEach(el => gsap.from(el, {
+    $$('.toc-head h2, .toc-head span, .sec-head h2, .sec-head span, .foot > div').forEach(el => gsap.from(el, {
       yPercent: 60, opacity: 0, duration: 1.4, ease: 'expo.out', clearProps: 'all',
       scrollTrigger: { trigger: el, start: 'top bottom' },   // 'bottom' để chữ sát đáy trang vẫn hiện
     }));

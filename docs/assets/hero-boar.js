@@ -24,11 +24,16 @@ const PIVOT = new THREE.Vector3(0.15, 0.1, 0);
 const KEYS = [
   { sel: '.hero',  x: 1.1,  y: -0.3,  z: 1.9,  ry: -1.25, rx: 0.06, s: 1.0,  rimL: 0x7a5cff, rimR: 0x2ec5ff, light: 1.0, fade: 1 },     // cận đầu, bên phải
   { sel: '.quote', x: -1.25, y: -0.1, z: 0.2,  ry: -3.0,  rx: 0.0,  s: 0.95, rimL: 0x9b6bff, rimR: 0xff7a3c, light: 1.0, fade: 1 },     // toàn thân nhảy, bên trái
+  // đọc thử: chữ bên trái, con lợn lùi về bên phải, ánh lửa ấm
+  { sel: '.trial', x: 1.45, y: -0.25, z: 0.3, ry: -1.7, rx: 0.05, s: 0.9, rimL: 0xd9a35b, rimR: 0x7a5cff, light: 0.95, fade: 0.85 },
   // mục lục (như danh sách dự án Dogstudio): con lợn nhỏ lại, đứng bên phải sau danh sách, đổi màu theo chương
   { sel: '.toc',   x: 1.55, y: -0.2, z: -0.5, ry: -2.0,  rx: 0.05, s: 0.8,  rimL: 0x3a7bff, rimR: 0x7a5cff, light: 0.9, fade: 0.9 },
   { sel: '.toc', end: true, x: 1.5, y: -0.1, z: -0.6, ry: -2.5, rx: 0.05, s: 0.8, rimL: 0x3a7bff, rimR: 0x7a5cff, light: 0.9, fade: 0.9 },
+  // dải nhân vật: con lợn mờ hẳn để ảnh nhân vật nổi lên
+  { sel: '.cast',  x: -1.6, y: -0.3, z: -1.2, ry: -0.9, rx: 0.05, s: 0.75, rimL: 0x7a5cff, rimR: 0x2ec5ff, light: 0.8, fade: 0.25 },
+  { sel: '.contact', x: 1.35, y: -0.15, z: 0.6, ry: -4.4, rx: 0.0, s: 0.9, rimL: 0xff7a3c, rimR: 0x9b6bff, light: 1.0, fade: 0.9 },
   { sel: '.foot',  x: 0.1,  y: 0.35, z: 1.6,  ry: -6.0,  rx: -0.1, s: 1.0,  rimL: 0xff7a3c, rimR: 0x7a5cff, light: 1.0, fade: 1 },     // cận cảnh cuối trang, rõ lại
-];
+].filter(k => document.querySelector(k.sel));   // mục nào không có trên trang thì bỏ
 
 let renderer = null;
 try {

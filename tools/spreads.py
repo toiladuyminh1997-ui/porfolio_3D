@@ -13,7 +13,7 @@ import pymupdf
 
 _ATLAS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site', 'img', 'motion', 'atlas.json')
 MOTION_ATLAS = json.load(open(_ATLAS)) if os.path.exists(_ATLAS) else {}   # tools/motion_maps.py
-FONT_CLASS = (('aptima', 'f-ap'), ('lora', 'f-lo'), ('roboto', 'f-ro'))
+FONT_CLASS = (('aptima', 'f-ap'), ('aphrodite', 'f-aph'), ('lora', 'f-lo'), ('roboto', 'f-ro'), ('minion', 'f-mi'))
 
 
 def _font_class(name):

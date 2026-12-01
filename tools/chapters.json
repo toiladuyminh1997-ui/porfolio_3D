@@ -1,10 +1,18 @@
 {
   "book": {
-    "title": "Gã Thợ Rèn Ở Xứ Sở Thần Kỳ",
-    "title_en": "The Blacksmith of Wonderland",
+    "title": "Dwarf in Wonderland",
+    "subtitle": "Hành trình khám phá của Người Lùn",
+    "author": "Nguyễn Duy Minh",
     "tagline": "Ngươi thật sự muốn kết thúc ở đây sao?",
     "hero": "boar",
     "pdf": "dan trang 3_v2.pdf",
+    "text": "pdf",
+    "trial_words": 1000,
+    "contact": {
+      "facebook": "https://www.facebook.com/nguyen.duy.minh.417594/",
+      "instagram": "https://www.instagram.com/minh.daudinh/",
+      "phone": "038 660 4097"
+    },
     "indd": "../dan trang/dan trang.indd",
     "docx_pattern": "../dan trang/Gã Thợ Rèn Ở Xứ Sở Thần Kỳ chương {n}.docx"
   },

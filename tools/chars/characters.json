@@ -1,0 +1,175 @@
+{
+ "_note": "Nhân vật cho trang Thiết kế nhân vật. name = tên trong truyện (bản dàn trang mới nhất), model = người mẫu / thư mục 3D, ch = chương (lấy màu). src tính từ E:/Profolio 3D (file thường, không phải file rig). tris = ngân sách tam giác.",
+ "characters": [
+  {
+   "key": "modir",
+   "name": "Modir",
+   "model": "Minh",
+   "chapter": "Nhân vật chính",
+   "src": "Minh/low/fullnhanvat3.blend",
+   "desc": "Người thợ rèn đến từ Yggdrasil, mang theo chiếc búa cũ và một căn bệnh chưa ai gọi tên được.",
+   "tris": 110000,
+   "caps": {
+    "^W_rau": 40000,
+    "thatlung": 9000
+   },
+   "ch": null,
+   "thin": {
+    "^W_rau": 0.3
+   }
+  },
+  {
+   "key": "marquise",
+   "name": "Marquise",
+   "model": "Minh Anh",
+   "chapter": "Chương 1 · Khu Vườn Thường Xanh",
+   "src": "minh anh/full minh anh.blend",
+   "desc": "Cùng Henri đón Modir vào khu vườn thường xanh.",
+   "tris": 100000,
+   "ch": 1
+  },
+  {
+   "key": "henri",
+   "name": "Henri",
+   "model": "Hải",
+   "chapter": "Chương 1 · Khu Vườn Thường Xanh",
+   "src": "hai/hai quan ao 3.blend",
+   "desc": "Vừa gảy cây mandolin cổ bằng gỗ óc chó vừa kể chuyện, thỉnh thoảng lại cười lớn.",
+   "include_colls": [
+    "mandolin"
+   ],
+   "tris": 100000,
+   "caps": {
+    "dây chuyen": 8000
+   },
+   "ch": 1
+  },
+  {
+   "key": "luthar",
+   "name": "Luthar",
+   "model": "Lâm",
+   "chapter": "Chương 2 · Thung Lũng Vọng Âm",
+   "src": "lâm/bo giap.blend1",
+   "desc": "Một trong hai chàng kỵ sĩ sinh đôi, cưỡi kỳ lân bờm bạc.",
+   "include_colls": [
+    "lam"
+   ],
+   "tris": 110000,
+   "ch": 2
+  },
+  {
+   "key": "luthard",
+   "name": "Luthard",
+   "model": "Lan Ngọc Khánh",
+   "chapter": "Chương 2 · Thung Lũng Vọng Âm",
+   "src": "lan ngoc khanh/bo giap.blend1",
+   "desc": "Một trong hai chàng kỵ sĩ sinh đôi, cưỡi sư tử cái lông vàng sẫm.",
+   "include_colls": [
+    "lan"
+   ],
+   "exclude_colls": [
+    "kinh"
+   ],
+   "tris": 110000,
+   "ch": 2
+  },
+  {
+   "key": "livia",
+   "name": "Livia",
+   "model": "Ly",
+   "chapter": "Chương 3 · Khoảng Trời Dưới Sâu",
+   "src": "ly/ly face/full ly.blend",
+   "desc": "Cô gái tai thỏ của thư viện dưới lòng đất, cặp kính tròn bằng đồng nằm ngay ngắn trên sống mũi.",
+   "tris": 90000,
+   "ch": 3
+  },
+  {
+   "key": "thalia",
+   "name": "Thalia",
+   "model": "Tít",
+   "chapter": "Chương 4 · Trưa Hè Thong Dong",
+   "src": "tit/body nhan su.blend",
+   "desc": "Nàng nhân sư ngủ trưa trên mỏm đá, dưới bóng râm của cây sồi già.",
+   "tris": 100000,
+   "ch": 4
+  },
+  {
+   "key": "osman",
+   "name": "Osman",
+   "model": "Linh",
+   "chapter": "Chương 5 · Vòm Trời Khói Trắng",
+   "src": "linh/body bo ngua.blend",
+   "desc": "Quân vương của Vương quốc Khói Trắng.",
+   "tris": 100000,
+   "ch": 5
+  },
+  {
+   "key": "mira",
+   "name": "Mira",
+   "model": "Mỹ",
+   "chapter": "Chương 6 · Mùa Đông Ửng Hồng",
+   "src": "MY/my.blend",
+   "desc": "Đôi cánh nâu khép hờ sau lưng, ngửa mặt về phía nắng.",
+   "tris": 110000,
+   "ch": 6
+  },
+  {
+   "key": "halina",
+   "name": "Halina",
+   "model": "Hương",
+   "chapter": "Chương 6 · Mùa Đông Ửng Hồng",
+   "src": "huong/huong2.blend1",
+   "desc": "Đôi cánh trắng trải trên tuyết, giữa những bụi hoa.",
+   "tris": 110000,
+   "ch": 6
+  },
+  {
+   "key": "thyra",
+   "name": "Thyra",
+   "model": "Tiên",
+   "chapter": "Chương 7 · Khúc Hát Ru Của Đại Dương",
+   "src": "tiên/full tien.blend",
+   "desc": "Nàng tiên cá, em gái của Dagny.",
+   "tris": 100000,
+   "ch": 7
+  },
+  {
+   "key": "nheil",
+   "name": "Nheil",
+   "model": "Nhi (giáp)",
+   "chapter": "Chương 8 · Sợi Tơ Đáy Vực",
+   "src": "nhi/nhi full 2.blend",
+   "desc": "Cánh tay bọc giáp, đám xúc tu đen nhánh, sống trong vỏ ốc dưới đáy vực.",
+   "tris": 100000,
+   "ch": 8
+  },
+  {
+   "key": "nheil-thuong",
+   "name": "Nheil",
+   "sub": "thường phục",
+   "model": "Nhi",
+   "chapter": "Chương 8 · Sợi Tơ Đáy Vực",
+   "src": "nhi/nhi binh thuong/nhi binh thuong.blend",
+   "desc": "Nheil khi không khoác bộ giáp.",
+   "tris": 100000,
+   "ch": 8
+  },
+  {
+   "key": "odin",
+   "name": "Odin",
+   "model": "Odin",
+   "chapter": "Prologue · Chương 9",
+   "src": "odin/ODIN.blend",
+   "desc": "Vị thần độc nhãn của trí tuệ và những kẻ lữ hành.",
+   "tris": 90000,
+   "caps": {
+    "^W_rau": 40000,
+    "thatlung": 9000
+   },
+   "ch": 9,
+   "thin": {
+    "^W_rau": 0.3
+   }
+  }
+ ]
+}

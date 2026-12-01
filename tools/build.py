@@ -45,17 +45,87 @@ def u_model(f):
     return ('/models/' if TARGET == 'web' else 'models/') + f
 
 
+def u_page(name):
+    """Trang phụ: doc-thu (đọc thử 5 phút), nhan-vat (thiết kế nhân vật)."""
+    return f'/{name}/' if TARGET == 'web' else f'{name}.html'
+
+
+def site_nav(home=False):
+    """Thanh điều hướng chung của trang chủ và các trang phụ."""
+    a = (lambda x: x) if home else (lambda x: u_home(x))
+    return (f'<nav><a href="{a("#muc-luc")}">Mục lục</a><a href="{u_page("doc-thu")}">Đọc thử</a>'
+            f'<a href="{u_page("nhan-vat")}">Nhân vật</a><a href="{a("#lien-he")}">Liên hệ</a>'
+            + ('<a href="#" id="continue-link" hidden>Đọc tiếp</a>' if home else '') + '</nav>')
+
+
+CHARS_CFG = os.path.join(HERE, 'chars', 'characters.json')
+CHARS_DIR = os.path.join(WEB, 'src', 'models', 'chars')
+
+
+def characters():
+    """Nhân vật có mô hình 3D đã xuất (tools/chars/export_char.py), kèm màu chương và ảnh đại diện."""
+    if not os.path.exists(CHARS_CFG):
+        return []
+    acc = {str(c['n']): c['accent'] for c in CFG['chapters']}
+    out = []
+    for c in json.load(open(CHARS_CFG, encoding='utf8'))['characters']:
+        if not os.path.exists(os.path.join(CHARS_DIR, c['key'] + '.glb')):
+            continue
+        thumb = os.path.exists(os.path.join(CHARS_DIR, c['key'] + '.webp'))
+        out.append({'key': c['key'], 'name': c['name'], 'sub': c.get('sub', ''), 'chapter': c['chapter'],
+                    'desc': c.get('desc', ''), 'accent': acc.get(str(c.get('ch')), '#c9b48a'),
+                    'file': u_model(f'chars/{c["key"]}.glb'),
+                    'thumb': u_model(f'chars/{c["key"]}.webp') if thumb else ''})
+    return out
+
+
+SVG_FB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5z"/></svg>'
+SVG_IG = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
+          '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>')
+SVG_TEL = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">'
+           '<path d="M5 3h3.5l2 5-2.5 1.5a11 11 0 0 0 6.5 6.5L16 13.5l5 2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>')
+
+
+def contact_html():
+    """Mục "Liên hệ": Facebook, Instagram, điện thoại (chapters.json book.contact)."""
+    c = BOOK.get('contact') or {}
+    if not c:
+        return ''
+    items = []
+    if c.get('facebook'):
+        items.append(f'<a class="ct-item" href="{html.escape(c["facebook"])}" target="_blank" rel="noopener">'
+                     f'<span class="ct-ic">{SVG_FB}</span><span class="ct-k">Facebook</span>'
+                     f'<span class="ct-v">{html.escape(BOOK.get("author", "Facebook"))}</span><span class="ct-go">↗</span></a>')
+    if c.get('instagram'):
+        handle = '@' + c['instagram'].rstrip('/').rsplit('/', 1)[-1].split('?')[0]
+        items.append(f'<a class="ct-item" href="{html.escape(c["instagram"])}" target="_blank" rel="noopener">'
+                     f'<span class="ct-ic">{SVG_IG}</span><span class="ct-k">Instagram</span>'
+                     f'<span class="ct-v">{html.escape(handle)}</span><span class="ct-go">↗</span></a>')
+    if c.get('phone'):
+        tel = '+84' + re.sub(r'\D', '', c['phone']).lstrip('0')
+        items.append(f'<a class="ct-item" href="tel:{tel}"><span class="ct-ic">{SVG_TEL}</span>'
+                     f'<span class="ct-k">Điện thoại</span><span class="ct-v">{html.escape(c["phone"])}</span>'
+                     f'<span class="ct-go">↗</span></a>')
+    who = f'<p class="ct-who">Tác giả · {html.escape(BOOK["author"])}</p>' if BOOK.get('author') else ''
+    return (f'<section class="contact" id="lien-he"><div class="sec-head"><h2>Liên hệ</h2>'
+            f'<span>Trò chuyện, góp ý, hợp tác</span></div>{who}<div class="ct-list">{"".join(items)}</div></section>')
+
+
 def model_file(light=False):
     """Mô hình lợn rừng; light = bản nhẹ cho điện thoại (boar-m)."""
     name = 'boar-m' if light else 'boar'
     return name + ('.wasm' if TARGET == 'artifact' else '.glb')
 
 
-# Literata không kèm trục opsz: file chữ nhẹ hơn nhiều, nhìn gần như nhau ở cỡ chữ đọc
-FONTS = ('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400'
-         '&family=Literata:ital,wght@0,400;0,600;1,400'
-         '&family=Lora:ital,wght@0,400;1,400&family=Roboto+Flex:wght@400'
-         '&family=Be+Vietnam+Pro:wght@300;400;500&display=swap&subset=vietnamese')
+# Phông chữ = đúng bộ phông của bản dàn trang (tools/make_fonts.py -> assets/fonts/*.woff2, tự host):
+# Aptima (chữ thân, tiêu đề chương), #9Slide05 Aphrodite Pro (tên truyện, tiêu đề trang trí),
+# Lora (trích dẫn), Roboto Flex (một số đoạn), Minion -> serif hệ thống (số trang). Không còn gọi Google Fonts.
+FONT_PRELOAD = ('aptima-regular.woff2', 'aphrodite.woff2')
+
+
+def font_links():
+    return ''.join(f'<link rel="preload" href="{u_asset("fonts/" + f)}" as="font" type="font/woff2" crossorigin>'
+                   for f in FONT_PRELOAD)
 
 
 # ------------------------------------------------------------------ text
@@ -100,30 +170,49 @@ def pdf_paras(ch):
     nxt = [c['page'] for c in CFG['chapters'] if c['page'] > ch['page']]
     last = ch.get("end", (min(nxt) - 1) if nxt else doc.page_count - 1)
     blocks = []
+    skip = {norm(ch['title']), norm(ch['label']), norm(ch['title_en']), norm(f'({ch["title_en"]})'),
+            norm(f'{ch["label"]}: {ch["title"]}'), norm(BOOK['title']), 'dwarfinwonderland', 'nguyễnduyminh'}
     for pno in range(ch['page'], last + 1):
         h = doc[pno].rect.height
         for blk in doc[pno].get_text('dict')['blocks']:
-            spans = [sp for l in blk.get('lines', []) for sp in l['spans'] if sp['text'].strip()]
-            if blk.get('type') != 0 or not spans or all(sp['color'] == 0xffffff for sp in spans):
-                continue   # chữ trắng = tên tác giả ở trang nền, bị che trong PDF
+            if blk.get('type') != 0:
+                continue
+            # bỏ chữ trắng (tên tác giả ở trang nền, bị che trong PDF), đầu trang, số trang
+            lines = []
+            for l in blk.get('lines', []):
+                s = ''.join(sp['text'] for sp in l['spans'] if sp['color'] != 0xffffff)
+                if s.strip() and norm(s) not in skip and not s.strip().isdigit():
+                    lines.append(s)
             x0, y0, x1, y1 = blk['bbox']
-            t = ' '.join(' '.join(''.join(sp['text'] for sp in l['spans']) for l in blk['lines']).split())
-            if not t or y0 > h * .92 or norm(t) in {norm(ch['title']), norm(ch['label'])}:
+            t = ' '.join(' '.join(lines).split())
+            if not t or y0 > h * .92 or norm(t) in skip:
                 continue
             blocks.append(((pno, 0 if (x0 + x1) / 2 < PAGE_W else 1, y0), t))
     blocks.sort(key=lambda b: b[0])
-    out = [{'html': html.escape(smart(t)), 'n': norm(t)} for _, t in blocks]
-    return out, sum(len(t.split()) for _, t in blocks)
+    # khối chữ PDF có khi chỉ là một dòng: nối lại thành đoạn khi câu trước chưa dứt
+    paras = []
+    for _, t in blocks:
+        if paras and (not re.search(r'[.!?…:”"’»)\]]$', paras[-1]) or re.match(r'[a-zà-ỹđ]', t)):
+            paras[-1] += ' ' + t
+        else:
+            paras.append(t)
+    out = [{'html': html.escape(smart(t)), 'n': norm(t)} for t in paras]
+    return out, sum(len(t.split()) for t in paras)
+
+
+def docx_path(ch):
+    return os.path.normpath(os.path.join(WEB, BOOK['docx_pattern'].format(n=ch['n'])))
 
 
 def read_chapter(ch):
-    if ch.get('docx') is False:
+    # bản dàn trang (PDF) là bản mới nhất: dùng chữ của PDF khi không có / không dùng .docx
+    if ch.get('docx') is False or BOOK.get('text') == 'pdf' or not os.path.exists(docx_path(ch)):
         return pdf_paras(ch)
-    path = os.path.normpath(os.path.join(WEB, BOOK['docx_pattern'].format(n=ch['n'])))
+    path = docx_path(ch)
     d = docx.Document(path)
     paras = [p for p in d.paragraphs if p.text.strip()]
     # bỏ các dòng tiêu đề lặp lại ở đầu file
-    heads = {norm(x) for x in (BOOK['title'], BOOK['title_en'], '(Full Edition)', ch['title'], ch['title_en'])}
+    heads = {norm(x) for x in (BOOK['title'], BOOK.get('subtitle', ''), 'Gã Thợ Rèn Ở Xứ Sở Thần Kỳ', '(Full Edition)', ch['title'], ch['title_en'])}
     while paras and (norm(paras[0].text) in heads or norm(paras[0].text).startswith(norm(ch['label']))
                      or norm(paras[0].text) in {norm(f'({ch["title_en"]})')} or
                      re.match(r'^(chương\s*\d+|prologue)\b', paras[0].text.strip(), re.I)):
@@ -267,9 +356,7 @@ def page(title, body, cls, extra_head='', scripts='', bare=False):
     """bare=True: trang chính của Artifact — nền tảng tự bọc doctype/head/body."""
     if bare:
         return f'''<title>{html.escape(title)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTS}">
+{font_links()}
 <link rel="stylesheet" href="{u_asset('style.css')}">
 {extra_head}
 <script>document.documentElement.lang = 'vi'; document.body && (document.body.className = '{cls}');</script>
@@ -282,12 +369,10 @@ def page(title, body, cls, extra_head='', scripts='', bare=False):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(title)}</title>
-<meta name="description" content="{html.escape(BOOK['title'])} — {html.escape(BOOK['title_en'])}. Tiểu thuyết giả tưởng minh hoạ 3D.">
+<meta name="description" content="{html.escape(BOOK['title'])} — {html.escape(BOOK['subtitle'])}. Tiểu thuyết giả tưởng minh hoạ 3D của {html.escape(BOOK.get('author', ''))}.">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d12'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23c9b48a' font-family='serif'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTS}">
+{font_links()}
 <link rel="stylesheet" href="{u_asset('style.css')}">
 {extra_head}
 </head>
@@ -428,11 +513,12 @@ def cut_tag(im):
     return f'<figure class="cs-cut">{img_tag(im, "(max-width: 1000px) 46vw, 26rem")}</figure>'
 
 
-def chapter_reader(ch, placements, words):
-    """HTML của cả hai cách đọc cho một chương (dùng chung cho bản web, Artifact và WordPress)."""
+def chapter_reader(ch, placements, words, rng=None, label=None):
+    """HTML của cả hai cách đọc cho một chương (dùng chung cho bản web, Artifact và WordPress).
+    rng = (trang đầu, trang cuối) để chỉ dựng một đoạn của chương (trang Đọc thử)."""
     paras, _ = read_chapter(ch)
     pages = para_pages(ch, paras, placements)
-    p0, p1 = chapter_pages(ch)
+    p0, p1 = rng or chapter_pages(ch)
     by_page = {}
     for p, pno in zip(paras, pages):
         by_page.setdefault(pno, []).append(p)
@@ -491,7 +577,7 @@ def chapter_reader(ch, placements, words):
         f'<span class="ch" style="--i:{i}">{html.escape(c)}</span>' for i, c in enumerate(w)) + '</span>'
         for w in unicodedata.normalize('NFC', ch['title']).split())
     opener = (f'<section class="cs cs-open side-l" data-bg="{open_bg}" data-page="{p0 + 1}">'
-              f'<div class="cs-open-text"><div class="ch-label">{ch["label"]}</div>'
+              f'<div class="cs-open-text"><div class="ch-label">{label or ch["label"]}</div>'
               f'<h1 class="ch-title">{letters}</h1><div class="ch-en">{html.escape(ch["title_en"])}</div>'
               f'<div class="ch-meta">{mins} phút đọc · {p1 - p0 + 1} trang đôi</div></div>'
               f'<div class="scroll-cue">Cuộn để đọc</div></section>')
@@ -513,45 +599,194 @@ MODE_SWITCH = ('<div class="mode" role="group" aria-label="Cách đọc"><button
                '<button data-mode="page">Từng trang</button><button data-mode="book">Dàn trang</button></div>')
 
 
+def ch_pages_attr(c):
+    """data-first / data-last: trang đầu / cuối của chương (số trang PDF, 1-based) để mở đúng chỗ khi chuyển chương."""
+    p0, p1 = chapter_pages(c)
+    return f'data-n="{c["n"]}" data-first="{p0 + 1}" data-last="{p1 + 1}"'
+
+
+def chapter_menu(cur_n):
+    """Bảng chọn chương ở thanh trên: mọi chương + vạch tiến độ đã đọc (reader.js tô theo gtr:pos)."""
+    rows = []
+    for c in [c for c in CFG['chapters'] if c.get('published')]:
+        on = ' on' if c['n'] == cur_n else ''
+        rows.append(f'<a class="cm-row{on}" href="{u_ch(c["n"])}" {ch_pages_attr(c)}>'
+                    f'<span class="cm-l">{c["label"]}</span><span class="cm-t">{html.escape(c["title"])}</span><i></i></a>')
+    return (f'<div class="chap-menu" id="chap-menu" hidden><div class="cm-head"><span>Chọn chương</span>'
+            f'<a href="{u_home("#muc-luc")}">Trang chủ</a></div><div class="cm-list">{"".join(rows)}</div>'
+            f'<div class="cm-more"><a href="{u_page("doc-thu")}">Đọc thử 5 phút</a><a href="{u_page("nhan-vat")}">Nhân vật</a>'
+            f'<a href="{u_home("#lien-he")}">Liên hệ</a></div></div>')
+
+
+def reader_bar(title, cur_n, prev=None, nxt=None):
+    arrows = ('<div class="ch-arrows">'
+              + (f'<a class="cha prev" href="{u_ch(prev["n"])}" {ch_pages_attr(prev)} aria-label="Chương trước: {html.escape(prev["title"])}">‹</a>'
+                 if prev else '<span class="cha off">‹</span>')
+              + (f'<a class="cha next" href="{u_ch(nxt["n"])}" {ch_pages_attr(nxt)} aria-label="Chương sau: {html.escape(nxt["title"])}">›</a>'
+                 if nxt else '<span class="cha off">›</span>') + '</div>')
+    return f'''<div class="progress"><i></i></div>
+<header class="bar">
+  <button class="bar-home bar-chap" id="chap-btn" aria-expanded="false" aria-controls="chap-menu">☰ <span>Chương</span></button>
+  <div class="bar-title">{title}</div>
+  <div class="bar-r">{arrows}{MODE_SWITCH}<button class="bar-btn" id="settings-btn" aria-label="Tuỳ chỉnh chữ">Aa</button></div>
+</header>
+{chapter_menu(cur_n)}
+<div class="settings" id="settings" hidden>
+  <div class="row"><span>Cỡ chữ</span><button data-size="-1">A−</button><button data-size="1">A+</button></div>
+  <div class="row"><span>Nền</span><button data-theme="night">Đêm</button><button data-theme="paper">Giấy</button></div>
+</div>'''
+
+
+def speculation(urls):
+    """Chrome: tải sẵn (prerender) chương kề bên khi người đọc rê chuột / chạm vào liên kết -> mở gần như tức thì."""
+    urls = [u for u in urls if u]
+    if not urls:
+        return ''
+    return ('<script type="speculationrules">' + json.dumps({
+        'prerender': [{'source': 'list', 'urls': urls, 'eagerness': 'moderate'}],
+        'prefetch': [{'source': 'list', 'urls': urls[:1], 'eagerness': 'eager'}]}) + '</script>')
+
+
+def write_page(rel_web, rel_flat, out):
+    if TARGET == 'web':
+        d = os.path.join(OUT, *rel_web.strip('/').split('/'))
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, 'index.html')
+    else:
+        path = os.path.join(OUT, rel_flat)
+    open(path, 'w', encoding='utf8').write(out)
+
+
 def build_chapter(ch, prev, nxt, placements):
     paras, words = read_chapter(ch)
     by_idx, imgs, misses = place_images(ch, paras, placements)
     hero = next((i for i in imgs if i['kind'] == 'full'), None)
     mins = max(1, round(words / 200))
     nav = '<nav class="ch-nav">'
-    nav += (f'<a class="prev" href="{u_ch(prev["n"])}"><span>← {prev["label"]}</span>{prev["title"]}</a>'
+    nav += (f'<a class="prev" href="{u_ch(prev["n"])}" {ch_pages_attr(prev)}><span>← {prev["label"]}</span>{prev["title"]}</a>'
             if prev else '<span></span>')
-    nav += (f'<a class="next" href="{u_ch(nxt["n"])}"><span>{nxt["label"]} →</span>{nxt["title"]}</a>'
+    nav += (f'<a class="next" href="{u_ch(nxt["n"])}" {ch_pages_attr(nxt)}><span>{nxt["label"]} →</span>{nxt["title"]}</a>'
             if nxt else f'<a class="next" href="{u_home("#muc-luc")}"><span>Hết · trọn bộ</span>Quay về mục lục</a>')
     nav += '</nav>'
+    title = f"{ch['label']} · {html.escape(ch['title'])}"
     body = f'''
-<div class="progress"><i></i></div>
-<header class="bar">
-  <a class="bar-home" href="{u_home('#muc-luc')}" aria-label="Mục lục">☰ <span>Mục lục</span></a>
-  <div class="bar-title">{ch['label']} · {html.escape(ch['title'])}</div>
-  <div class="bar-r">{MODE_SWITCH}<button class="bar-btn" id="settings-btn" aria-label="Tuỳ chỉnh chữ">Aa</button></div>
-</header>
-<div class="settings" id="settings" hidden>
-  <div class="row"><span>Cỡ chữ</span><button data-size="-1">A−</button><button data-size="1">A+</button></div>
-  <div class="row"><span>Nền</span><button data-theme="night">Đêm</button><button data-theme="paper">Giấy</button></div>
-</div>
+{reader_bar(title, ch['n'], prev, nxt)}
 {chapter_reader(ch, placements, words)}
 {nav}
 <div class="resume" id="resume" hidden><span>Đọc tiếp từ chỗ bạn dừng lại?</span><button id="resume-yes">Đọc tiếp</button><button id="resume-no" aria-label="Đóng">✕</button></div>
 '''
     style = f'<style>:root{{--ch-bg:{ch["bg"]};--accent:{ch["accent"]}}}</style>'
-    if nxt:   # tải trước chương sau khi trình duyệt rảnh -> bấm "Chương sau" mở ngay
-        style += f'<link rel="prefetch" href="{u_ch(nxt["n"])}">'
+    style += speculation([u_ch(nxt['n']) if nxt else None, u_ch(prev['n']) if prev else None])
     out = page(f'{ch["label"]}: {ch["title"]} — {BOOK["title"]}', body, 'reader',
                style, f'<script>window.CHAPTER={json.dumps(ch["n"])};</script><script src="{u_asset("reader.js")}" defer></script>')
-    if TARGET == 'web':
-        d = os.path.join(OUT, 'chuong', str(ch['n']))
-        os.makedirs(d, exist_ok=True)
-        path = os.path.join(d, 'index.html')
-    else:
-        path = os.path.join(OUT, u_ch(ch['n']))
-    open(path, 'w', encoding='utf8').write(out)
+    write_page(f'chuong/{ch["n"]}', u_ch(ch['n']), out)
     return {'words': words, 'mins': mins, 'hero': hero, 'imgs': len(imgs), 'misses': misses}
+
+
+TRIAL_MIN = 5
+
+
+def build_trial(chapters, placements):
+    """"Đọc thử 5 phút": các trang đôi đầu tiên của Prologue, đủ ~TRIAL_MIN phút đọc (200 chữ / phút),
+    cùng trình đọc của chương (Đọc / Từng trang / Dàn trang); cuối trang mời đọc tiếp đúng chỗ dừng."""
+    reading = [c for c in chapters if not c.get('front')]
+    ch = reading[0]
+    nxt = reading[1] if len(reading) > 1 else None
+    paras, _ = read_chapter(ch)
+    pages = para_pages(ch, paras, placements)
+    p0, p1 = chapter_pages(ch)
+    target = BOOK.get('trial_words', TRIAL_MIN * 200)
+    words, cut = 0, p1
+    for p, pno in zip(paras, pages):
+        words += len(re.sub('<[^>]+>', '', p.get('html', '')).split())
+        if words >= target:
+            cut = pno
+            break
+    cut = min(cut, p1)
+    nsp = cut - p0 + 1
+    if cut < p1:
+        more = f'<a class="btn" href="{u_ch(ch["n"])}#doc-{cut + 2}">Đọc tiếp {ch["label"]}</a>'
+    else:
+        more = f'<a class="btn" href="{u_ch(nxt["n"])}">Đọc tiếp {nxt["label"]}</a>' if nxt else ''
+    end = (f'<section class="trial-end" id="trial-end"><div class="te-k">Hết {TRIAL_MIN} phút đọc thử</div>'
+           f'<h2>Câu chuyện vẫn còn ở phía trước…</h2>'
+           f'<p>Bạn vừa đọc {nsp} trang đôi đầu tiên của {ch["label"]} · {html.escape(ch["title"])}. '
+           f'Trọn bộ {len(reading)} chương đều đọc miễn phí trên web.</p>'
+           f'<div class="te-btns">{more}<a class="btn btn-ghost" href="{u_home("#muc-luc")}">Mục lục</a>'
+           f'<a class="btn btn-ghost" href="{u_page("nhan-vat")}">Gặp các nhân vật</a></div></section>')
+    clock = (f'<div class="trial-clock" id="trial-clock"><svg viewBox="0 0 36 36" aria-hidden="true">'
+             f'<circle cx="18" cy="18" r="15.5"/><circle class="tc-p" cx="18" cy="18" r="15.5" pathLength="100"/></svg>'
+             f'<span>còn <b id="trial-left">{TRIAL_MIN}</b> phút</span></div>')
+    label = f'Đọc thử {TRIAL_MIN} phút · {ch["label"]}'
+    body = f'''
+{reader_bar(label, ch['n'], None, None)}
+{clock}
+{chapter_reader(ch, placements, target, rng=(p0, cut), label=label)}
+{end}
+<div class="resume" id="resume" hidden><span>Đọc tiếp từ chỗ bạn dừng lại?</span><button id="resume-yes">Đọc tiếp</button><button id="resume-no" aria-label="Đóng">✕</button></div>
+'''
+    style = f'<style>:root{{--ch-bg:{ch["bg"]};--accent:{ch["accent"]}}}</style>' + speculation([u_ch(ch['n'])])
+    out = page(f'Đọc thử {TRIAL_MIN} phút — {BOOK["title"]}', body, 'reader trial', style,
+               f'<script>window.CHAPTER="doc-thu";window.NO_LAST=true;window.TRIAL_MIN={TRIAL_MIN};</script>'
+               f'<script src="{u_asset("reader.js")}" defer></script>')
+    write_page('doc-thu', u_page('doc-thu'), out)
+    print(f'Đọc thử: {nsp} trang đôi (trang {p0 + 1}-{cut + 1}), ~{words} chữ')
+    first = next((p['html'] for p in paras if p.get('html')), '')
+    return {'spreads': nsp, 'words': words, 'ch': ch, 'first': first}
+
+
+def three_imports():
+    rel = '' if TARGET == 'web' else './'   # importmap cần ./ hoặc / ở đầu đường dẫn
+    return {'three': rel + u_asset('vendor/three/build/three.module.min.js'),
+            'three/addons/': rel + u_asset('vendor/three/examples/jsm/')}
+
+
+def build_characters(chars):
+    """Trang "Thiết kế nhân vật": danh sách tên + một khung 3D xoay / phóng to (assets/chars.js)."""
+    if not chars:
+        return
+    items = []
+    for c in chars:
+        img = (f'<img src="{c["thumb"]}" alt="" loading="lazy" width="120" height="160">' if c['thumb'] else '<i></i>')
+        tag = html.escape(c['sub'] or c['chapter'].split(' · ')[0])
+        items.append(f'<button data-key="{c["key"]}" style="--c:{c["accent"]}">{img}'
+                     f'<span class="n">{html.escape(c["name"])}</span><span class="c">{tag}</span></button>')
+    body = f'''
+<header class="bar bar-home-page solid">
+  <a class="brand" href="{u_home()}">{html.escape(BOOK['title'])}</a>
+  {site_nav()}
+</header>
+<main class="cv" id="cv">
+  <div class="cv-stage">
+    <canvas id="cv-canvas" aria-label="Mô hình 3D nhân vật — kéo để xoay, cuộn để phóng to"></canvas>
+    <div class="cv-load" id="cv-load"><span>Đang tải mô hình…</span></div>
+    <div class="cv-hint"><span class="h-mouse">Kéo để xoay · Cuộn để phóng to</span><span class="h-touch">Vuốt để xoay · Chụm hai ngón để phóng to</span></div>
+    <div class="cv-tools" role="group" aria-label="Điều khiển">
+      <button data-act="zin" aria-label="Phóng to">+</button><button data-act="zout" aria-label="Thu nhỏ">−</button>
+      <button data-act="reset" aria-label="Về góc nhìn ban đầu">⟲</button><button data-act="spin" class="on" aria-label="Tự xoay">↻</button>
+    </div>
+  </div>
+  <aside class="cv-side">
+    <div class="cv-info">
+      <div class="cv-kicker">Thiết kế nhân vật · {len(chars)} mô hình 3D</div>
+      <h1 id="cv-name">{html.escape(chars[0]["name"])}</h1>
+      <div class="cv-sub" id="cv-sub">{html.escape(chars[0]["chapter"])}</div>
+      <p class="cv-desc" id="cv-desc">{html.escape(chars[0]["desc"])}</p>
+    </div>
+    <nav class="cv-list" id="cv-list" aria-label="Danh sách nhân vật">{"".join(items)}</nav>
+  </aside>
+</main>
+'''
+    imports = three_imports()
+    data = [{k: c[k] for k in ('key', 'name', 'sub', 'chapter', 'desc', 'accent', 'file')} for c in chars]
+    scripts = (f'<script>window.CHARS={json.dumps(data, ensure_ascii=False)};'
+               f'window.DRACO_URL={json.dumps(u_asset("vendor/three/examples/jsm/libs/draco/gltf/"))};</script>'
+               f'<script type="importmap">{json.dumps({"imports": imports})}</script>'
+               f'<link rel="modulepreload" href="{imports["three"]}">'
+               f'<script type="module" src="{u_asset("chars.js")}"></script>')
+    out = page(f'Thiết kế nhân vật — {BOOK["title"]}', body, 'chars-page', '', scripts)
+    write_page('nhan-vat', u_page('nhan-vat'), out)
+    print('Nhân vật:', len(chars))
 
 
 def chapter_cover(ch, placements, fallback=None):
@@ -579,7 +814,7 @@ def toc_covers(chapters, info, placements):
     return f'<div class="toc-cover" id="toc-cover" aria-hidden="true">{"".join(out)}</div>' if out else ''
 
 
-def build_index(chapters, info, placements):
+def build_index(chapters, info, placements, trial=None, chars=()):
     front = [p for p in placements if p.get('chapter') is None and p['kind'] in ('full', 'inline')]
     cover = front[0] if front else info[chapters[0]['n']]['hero']
     rows = []
@@ -600,7 +835,7 @@ def build_index(chapters, info, placements):
                              + '</span>' for w in unicodedata.normalize('NFC', BOOK['title']).split())
     tagline = ' '.join(f'<span class="w">{html.escape(w)}</span>' for w in BOOK['tagline'].split())
     body = body_index(chapters, info, cover, rows, words, title_letters, tagline,
-                      toc_covers(chapters, info, placements))
+                      toc_covers(chapters, info, placements), trial, chars)
     scripts = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>'
                '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>'
                '<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>'
@@ -616,7 +851,7 @@ def build_index(chapters, info, placements):
         scripts += (f'<script type="importmap">{json.dumps({"imports": imports})}</script>'
                     f'<link rel="modulepreload" href="{imports["three"]}">'
                     f'<script type="module" src="{u_asset("hero3d.js" if mode == "3d" else "hero-boar.js")}"></script>')
-    title = BOOK['title'] if TARGET == 'artifact' else f'{BOOK["title"]} — {BOOK["title_en"]}'
+    title = BOOK['title'] if TARGET == 'artifact' else f'{BOOK["title"]} — {BOOK["subtitle"]}'
     cls = {'3d': 'home home-3d', 'boar': 'home home-boar'}.get(mode, 'home')
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf8').write(
         page(title, body, cls, '', scripts, bare=TARGET == 'artifact'))
@@ -638,7 +873,7 @@ def hero_html(cover, title_letters):
            "setTimeout(function(){document.documentElement.classList.add('fonts-ok')},2500)</script>") + img
     kicker = '<div class="hero-kicker">Tiểu thuyết giả tưởng · Minh hoạ 3D</div>'
     title = (f'<h1 class="hero-title">{title_letters}</h1>'
-             f'<div class="hero-en">{html.escape(BOOK["title_en"])}</div>')
+             f'<div class="hero-en">{html.escape(BOOK["subtitle"])}</div>')
     cue = '<div class="scroll-cue">Cuộn để bước vào</div>'
     if hero_mode() == 'boar':   # kiểu Dogstudio: lợn rừng 3D cố định suốt trang, đổi góc máy theo phần (hero-boar.js)
         n = len([c for c in CFG['chapters'] if c.get('published') and not c.get('front')])
@@ -656,19 +891,49 @@ def hero_html(cover, title_letters):
             f'<div class="hero-text">{kicker}{title}</div>{cue}</section>')
 
 
-def body_index(chapters, info, cover, rows, words, title_letters, tagline, covers=''):
+def trial_html(trial):
+    """Trang chủ: mời "Đọc thử 5 phút" (đoạn mở đầu Prologue)."""
+    if not trial:
+        return ''
+    ch = trial['ch']
+    first = re.sub('<[^>]+>', '', trial['first'])
+    if len(first) > 300:
+        first = first[:300].rsplit(' ', 1)[0] + '…'
+    return (f'<section class="trial" id="doc-thu"><div class="sec-head"><h2>Đọc thử {TRIAL_MIN} phút</h2>'
+            f'<span>{ch["label"]} · {html.escape(ch["title"])} · {trial["spreads"]} trang đôi</span></div>'
+            f'<blockquote class="trial-q">{html.escape(first)}</blockquote>'
+            f'<a class="btn" href="{u_page("doc-thu")}">Bắt đầu đọc thử</a></section>')
+
+
+def cast_html(chars):
+    """Trang chủ: dải nhân vật (ảnh chụp từ mô hình 3D) dẫn tới trang Thiết kế nhân vật."""
+    if not chars:
+        return ''
+    cards = ''.join(
+        f'<a class="cast-card" href="{u_page("nhan-vat")}#{c["key"]}" style="--c:{c["accent"]}">'
+        + (f'<img src="{c["thumb"]}" alt="{html.escape(c["name"])}" loading="lazy" width="240" height="320">' if c['thumb'] else '<i></i>')
+        + f'<span class="n">{html.escape(c["name"])}</span><span class="c">{html.escape(c["chapter"].split(" · ")[0])}</span></a>'
+        for c in chars)
+    return (f'<section class="cast" id="nhan-vat"><div class="sec-head"><h2>Thiết kế nhân vật</h2>'
+            f'<span>{len(chars)} mô hình 3D · xoay &amp; phóng to</span></div>'
+            f'<div class="cast-row">{cards}</div>'
+            f'<a class="btn" href="{u_page("nhan-vat")}">Xem mô hình 3D</a></section>')
+
+
+def body_index(chapters, info, cover, rows, words, title_letters, tagline, covers='', trial=None, chars=()):
     words_s = f'{words:,}'.replace(',', '.')
     return f'''
 <div class="cursor-img" id="cursor-img"><img alt=""></div>
 <header class="bar bar-home-page">
-  <a class="brand" href="{u_home()}">{html.escape(BOOK['title_en'])}</a>
-  <nav><a href="#muc-luc">Mục lục</a><a href="#" id="continue-link" hidden>Đọc tiếp</a></nav>
+  <a class="brand" href="{u_home()}">{html.escape(BOOK['title'])}</a>
+  {site_nav(home=True)}
 </header>
 {hero_html(cover, title_letters)}
 <section class="quote">
   <p class="quote-text">{tagline}</p>
   <a class="btn" href="{u_ch(chapters[0]['n'])}">Bắt đầu đọc</a>
 </section>
+{trial_html(trial)}
 {covers}
 <section class="toc" id="muc-luc">
   <div class="toc-head"><h2>Mục lục</h2><span>Trọn bộ · {len([c for c in chapters if not c.get('front')])} chương · {words_s} chữ</span></div>
@@ -676,9 +941,12 @@ def body_index(chapters, info, cover, rows, words, title_letters, tagline, cover
   {chr(10).join(rows)}
   </div>
 </section>
+{cast_html(chars)}
+{contact_html()}
 <footer class="foot">
-  <div>{html.escape(BOOK['title'])}</div>
-  <div class="foot-sub">Mọi hình minh hoạ được dựng bằng 3D · Trọn bộ</div>
+  <div class="foot-t">{html.escape(BOOK['title'])}</div>
+  <div class="foot-s">{html.escape(BOOK['subtitle'])}</div>
+  <div class="foot-sub">{html.escape(BOOK.get('author', ''))} · Mọi hình minh hoạ được dựng bằng 3D · Trọn bộ</div>
 </footer>
 '''
 
@@ -718,7 +986,7 @@ def main_wp():
         shutil.copy2(os.path.join(WEB, 'src', 'models', name), os.path.join(OUT, 'models', name))
     placements = json.load(open(MANIFEST, encoding='utf8'))['placements']
     get_spreads(placements)
-    book = {k: BOOK[k] for k in ('title', 'title_en', 'tagline')}
+    book = {k: BOOK[k] for k in ('title', 'subtitle', 'tagline')}
     out = []
     for ch in CFG['chapters']:
         paras, words = read_chapter(ch)
@@ -788,7 +1056,10 @@ def main():
         info[ch['n']] = build_chapter(ch, prev, nxt, placements)
         r = info[ch['n']]
         print(f'{ch["label"]:10s} {r["words"]:6d} chữ  {r["imgs"]:3d} ảnh  (neo theo trang: {r["misses"]})')
-    build_index(chapters, info, placements)
+    trial = build_trial(chapters, placements)
+    chars = characters()
+    build_characters(chars)
+    build_index(chapters, info, placements, trial, chars)
     if TARGET != 'web':   # chỉ chép những ảnh thật sự dùng
         for f in USED:
             copy_img(f, os.path.join(OUT, 'img', f))

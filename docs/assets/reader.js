@@ -35,6 +35,39 @@
     apply();
   });
 
+  /* ---------- chuyển chương ----------
+     Bảng "Chương" ở thanh trên + mũi tên ‹ › + thẻ cuối chương. Sang chương khác vẫn giữ cách đọc đang dùng:
+     dàn trang -> mở bản dàn trang của chương đó (#trang-N); đọc cuộn -> mở đầu chương (#doc-N: trang cuối khi lùi lại). */
+  const chapUrl = (a, end) => {
+    const base = a.href.split('#')[0], pg = end ? a.dataset.last : a.dataset.first;
+    if (!pg) return a.href;
+    if (root.classList.contains('mode-book')) return base + '#trang-' + pg;
+    return end ? base + '#doc-' + pg : base;
+  };
+  const cmenu = $('#chap-menu'), cbtn = $('#chap-btn');
+  const openMenu = on => {
+    if (!cmenu) return;
+    cmenu.hidden = !on;
+    cbtn.setAttribute('aria-expanded', on);
+    if (on) {   // vạch tiến độ đã đọc của từng chương
+      $$('.cm-row', cmenu).forEach(r => {
+        const v = store.get('gtr:pos:' + r.dataset.n);
+        if (typeof v === 'number' && v > .02) { r.classList.add('read'); r.style.setProperty('--p', Math.min(1, v + .02)); }
+      });
+      const cur1 = $('.cm-row.on', cmenu);
+      if (cur1) cur1.scrollIntoView({ block: 'nearest' });
+    }
+  };
+  if (cbtn) cbtn.addEventListener('click', e => { e.stopPropagation(); openMenu(cmenu.hidden); });
+  document.addEventListener('click', e => { if (cmenu && !cmenu.hidden && !cmenu.contains(e.target)) openMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && cmenu && !cmenu.hidden) { e.stopImmediatePropagation(); openMenu(false); } }, true);
+  // mọi liên kết sang chương khác (bảng chọn, mũi tên, thẻ cuối chương): giữ cách đọc đang dùng
+  $$('a[data-first]').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    location.href = chapUrl(a, false);
+  }));
+
   const bar = $('.bar'), prog = $('.progress i');
   const isBook = () => root.classList.contains('mode-book');
   const isPage = () => root.classList.contains('mode-page');   // "Từng trang": kéo xuống từng trang đơn
@@ -95,7 +128,7 @@
     saveT = setTimeout(() => {
       const r = ratio();
       store.set('gtr:pos:' + n, r);
-      if (r > .02) store.set('gtr:last', { n, r, url: location.pathname });
+      if (r > .02 && !window.NO_LAST) store.set('gtr:last', { n, r, url: location.pathname });   // trang Đọc thử không ghi đè "Đọc tiếp"
     }, 400);
   }, { passive: true });
 
@@ -392,7 +425,7 @@
     count.textContent = single ? `Trang ${cur * 2 + half + 1} / ${total * 2}` : `Trang đôi ${cur + 1} / ${total}`;
     range.max = total - 1;
     range.value = cur;
-    prevBtn.disabled = cur === 0 && half === 0;
+    prevBtn.disabled = cur === 0 && half === 0 && !$('.ch-nav .prev');
     prog.style.transform = `scaleX(${(cur + (single ? half / 2 : 0) + 1) / total})`;
     store.set('gtr:book:' + n, cur);
     try { history.replaceState(null, '', '#trang-' + sps[cur].dataset.page); } catch { }
@@ -405,7 +438,9 @@
     warm(i);
     update();
   };
-  const goNext = () => { const a = $('.ch-nav .next'); if (a) location.href = a.href; };
+  // lật quá trang cuối / trước trang đầu: sang chương kề bên, vẫn ở bản dàn trang, đúng trang đầu / trang cuối
+  const goNext = () => { const a = $('.ch-nav .next'); if (a) location.href = chapUrl(a, false); };
+  const goPrev = () => { const a = $('.ch-nav .prev'); if (a) location.href = chapUrl(a, true); };
   const setZoom = (z, e) => {
     zoomed = z;
     if (z) {   // khung trang lúc chưa phóng to: mốc để tính điểm phóng / kéo
@@ -435,14 +470,14 @@
       const h = half + dir;
       if (h === 0 || h === 1) { half = h; stage.style.setProperty('--half', h); update(); return; }
       const to = cur + dir;
-      if (to < 0) return;
+      if (to < 0) return goPrev();
       if (to >= sps.length) return goNext();
       show(to, dir > 0 ? 0 : 1);
       if (!reduced) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
       return;
     }
     const to = cur + dir;
-    if (to < 0) return;
+    if (to < 0) return goPrev();
     if (to >= sps.length) return goNext();
     if (reduced) return show(to);
     busy = true;
@@ -573,8 +608,16 @@
 
   /* mở trang: #trang-N → dàn trang tại trang N; nếu lần trước đọc kiểu dàn trang thì mở lại kiểu đó */
   const hm = location.hash.match(/^#trang-(\d+)/);
+  const dm = location.hash.match(/^#doc-(\d+)/);
   const lastBook = store.get('gtr:book:' + n);
   if (hm && book) setMode('book', +hm[1]);
+  else if (dm && mvs) {   // #doc-N: đọc cuộn, mở ngay trang đôi N (Đọc thử -> "Đọc tiếp", lùi về cuối chương trước)
+    if (store.get('gtr:mode') === 'page') setMode('page');
+    const mv = mvList.find(v => +v.dataset.page >= +dm[1]) || mvList[mvList.length - 1];
+    const go = () => { fillMv(mv); mvCur = mv; scrollTo(0, mv.offsetTop); };
+    go(); requestAnimationFrame(go); setTimeout(go, 300);
+    onScroll();
+  }
   else if (store.get('gtr:mode') === 'book' && book) {
     ensureBook();
     setMode('book', sps[lastBook] ? +sps[lastBook].dataset.page : 0);
@@ -594,6 +637,19 @@
       $('#resume-no').onclick = () => { box.hidden = true; };
       setTimeout(() => { box.hidden = true; }, 12000);
     }
+  }
+
+  /* trang Đọc thử: vòng tròn "còn x phút" theo tiến độ đọc */
+  const clock = $('#trial-clock'), left = $('#trial-left');
+  if (clock && window.TRIAL_MIN) {
+    const tick = () => {
+      const r = ratio();
+      clock.style.setProperty('--tp', r.toFixed(3));
+      left.textContent = Math.max(0, Math.ceil(window.TRIAL_MIN * (1 - r) - .05));
+      clock.style.opacity = r > .995 ? 0 : '';
+    };
+    addEventListener('scroll', tick, { passive: true });
+    tick();
   }
 
   const jump = new URLSearchParams(location.search).get('y');   // ?y=1200: mở sẵn ở vị trí cuộn (để chụp màn hình)
