@@ -14,6 +14,7 @@
   const PHONE = matchMedia('(max-width: 860px), (orientation: portrait)').matches;   // = media của <link preload>
   const SET = PHONE ? 'm' : 'd';
   const LANES = PHONE ? 4 : 6;   // số ảnh tải song song
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const ZMAX = 4;
   let cur = null, frames = [], big = new Map(), token = 0, got = 0;

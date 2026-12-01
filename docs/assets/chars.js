@@ -14,6 +14,7 @@
   const PHONE = matchMedia('(max-width: 860px), (orientation: portrait)').matches;   // = media của <link preload>
   const SET = PHONE ? 'm' : 'd';
   const LANES = PHONE ? 4 : 6;   // số ảnh tải song song
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const ZMAX = 4;
   let cur = null, frames = [], big = new Map(), token = 0, got = 0;
@@ -259,18 +260,33 @@
     document.body.style.setProperty('--accent', d.accent || '#c9b48a');
     document.title = `${d.name} — Thiết kế nhân vật`;
     if (push) try { history.replaceState(null, '', '#' + d.key); } catch { }
+    if (!cur || cur.key !== d.key) {   // tải ảnh trước, phần cuộn danh sách để sau (lỗi ở đó không chặn việc đổi nhân vật)
+      cur = d;
+      angle = 0; vel = 0; zoom = 1; panX = panY = 0;
+      document.body.classList.remove('cv-zoomed');
+      loadFrames(d);
+      dirty = true;
+    }
     const btn = $(`button[data-key="${d.key}"]`, list);
-    if (btn && push) btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
-    if (cur && cur.key === d.key) return;
-    cur = d;
-    angle = 0; vel = 0; zoom = 1; panX = panY = 0;
-    document.body.classList.remove('cv-zoomed');
-    loadFrames(d);
+    if (btn && push) try { btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' }); } catch { }
   }
   list.addEventListener('click', e => {
     const b = e.target.closest('button[data-key]');
     if (b) select(b.dataset.key);
   });
+  // rê chuột / chạm vào tên: tải trước ảnh góc đầu -> bấm là hiện ngay
+  const pre = new Set();
+  const prefetch = e => {
+    const b = e.target.closest && e.target.closest('button[data-key]');
+    if (!b || pre.has(b.dataset.key)) return;
+    const d = DATA.find(x => x.key === b.dataset.key);
+    if (!d || d === cur) return;
+    pre.add(d.key);
+    const im = new Image();
+    im.src = url(d, d.v === 2 ? SET : 's', 0);
+  };
+  list.addEventListener('pointerover', prefetch);
+  list.addEventListener('focusin', prefetch);
   addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const i = Math.max(0, DATA.findIndex(x => x === cur));

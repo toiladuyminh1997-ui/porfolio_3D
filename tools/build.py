@@ -113,8 +113,16 @@ def contact_html():
                      f'<span class="ct-k">Điện thoại</span><span class="ct-v">{html.escape(c["phone"])}</span>'
                      f'<span class="ct-go">↗</span></a>')
     who = f'<p class="ct-who">Tác giả · {html.escape(BOOK["author"])}</p>' if BOOK.get('author') else ''
+    # ảnh chân dung tác giả dưới danh sách liên hệ: src/assets/img/minh-chan-dung-720.webp (720x900)
+    # + minh-chan-dung-1080.webp (864x1080), cắt 4:5 từ "chân dung Nguyễn Duy Minh.jfif"
+    por = ''
+    if os.path.exists(os.path.join(WEB, 'src', 'assets', 'img', 'minh-chan-dung-720.webp')):
+        a, b = u_asset('img/minh-chan-dung-720.webp'), u_asset('img/minh-chan-dung-1080.webp')
+        por = (f'<figure class="ct-portrait"><img src="{a}" srcset="{a} 720w, {b} 864w" sizes="(max-width: 640px) 86vw, 360px" '
+               f'width="720" height="900" alt="Chân dung {html.escape(BOOK.get("author", ""))}" loading="lazy" decoding="async">'
+               f'<figcaption>{html.escape(BOOK.get("author", ""))}</figcaption></figure>')
     return (f'<section class="contact" id="lien-he"><div class="sec-head"><h2>Liên hệ</h2>'
-            f'<span>Trò chuyện, góp ý, hợp tác</span></div>{who}<div class="ct-list">{"".join(items)}</div></section>')
+            f'<span>Trò chuyện, góp ý, hợp tác</span></div>{who}<div class="ct-list">{"".join(items)}</div>{por}</section>')
 
 
 def model_file(light=False):
