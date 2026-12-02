@@ -155,10 +155,10 @@
    "model": "Hương",
    "chapter": "Chương 6 · Mùa Đông Ửng Hồng",
    "src": "huong/huong2.blend1",
+   "include": ["^4 ao giap low$", "^3 khan dau low$", "^5 vuong mien dau low$", "^6 mang che mat high$"],
    "desc": "Đôi cánh trắng trải trên tuyết, giữa những bụi hoa.",
    "tris": 110000,
-   "ch": 6,
-   "src_prefer": "huong/huong2.blend"
+   "ch": 6
   },
   {
    "key": "thyra",
