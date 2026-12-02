@@ -478,7 +478,11 @@ def main():
         if kind == 'ornament':
             stats['ornament'] += 1
             files, avg = export(im, 'cutout', f'ornament/x{xref}-{chash[xref]}')
-            res.update(files=files, avg=avg, source='pdf', pageimg=list(files[-1]))
+            # ảnh cho trang dàn trang: như ảnh minh hoạ, 1.6 px/pt (tối đa 2400) — hoạ tiết lớn (bản khắc cây
+            # trải cả trang đôi, viền tranh...) trước đây bị giới hạn 900px nên mờ trên web
+            pw = min(PAGE_MAX, max(480, round(PAGE_PPT * fw[xref])))
+            pg = export_page(im, f'ornament/x{xref}-{chash[xref]}', pw) if min(pw, im.width) > files[-1][1] else list(files[-1])
+            res.update(files=files, avg=avg, source='pdf', pageimg=pg)
         else:
             score, path, box = matches.get(xref, (0.0, None, None))
             src = im

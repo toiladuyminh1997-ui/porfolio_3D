@@ -367,6 +367,24 @@ try:
 except TypeError:
     pass
 sc.cycles.device = 'CPU'
+if OPT.get('GPU') == '1':   # card đồ hoạ (OptiX > CUDA), CPU vẫn để dành cho máy; lỗi thì quay về CPU
+    try:
+        cp = bpy.context.preferences.addons['cycles'].preferences
+        for kind in ('OPTIX', 'CUDA'):
+            try:
+                cp.compute_device_type = kind
+            except TypeError:
+                continue
+            cp.get_devices()
+            gpus = [d for d in cp.devices if d.type == kind]
+            if gpus:
+                for d in cp.devices:
+                    d.use = d.type == kind
+                sc.cycles.device = 'GPU'
+                log('render bằng GPU', kind, [d.name for d in gpus])
+                break
+    except Exception as e:
+        log('không bật được GPU, dùng CPU:', e)
 sc.cycles.samples = SPP
 sc.cycles.use_adaptive_sampling = True
 sc.cycles.adaptive_threshold = 0.02
