@@ -182,9 +182,12 @@ def contact_html():
             f'<span>Trò chuyện, góp ý, hợp tác</span></div>{who}<div class="ct-list">{"".join(items)}</div>{por}</section>')
 
 
+MODEL = 'lon-dau-trang'   # tools/blender_lon_dau_trang.py (v52+). Mô hình cũ 'boar' giữ lại cho các phiên bản cũ trong docs/vNN
+
+
 def model_file(light=False):
-    """Mô hình lợn rừng; light = bản nhẹ cho điện thoại (boar-m)."""
-    name = 'boar-m' if light else 'boar'
+    """Mô hình con lợn đầu trang; light = bản nhẹ cho điện thoại (-m)."""
+    name = MODEL + ('-m' if light else '')
     return name + ('.wasm' if TARGET == 'artifact' else '.glb')
 
 
@@ -1057,7 +1060,7 @@ def main_wp():
     shutil.copytree(os.path.join(WEB, 'src', 'assets'), os.path.join(OUT, 'assets'),
                     ignore=shutil.ignore_patterns('hero3d.js', 'three.module.js'))
     os.makedirs(os.path.join(OUT, 'models'))
-    for name in ('boar.glb', 'boar-m.glb'):
+    for name in (MODEL + '.glb', MODEL + '-m.glb'):
         shutil.copy2(os.path.join(WEB, 'src', 'models', name), os.path.join(OUT, 'models', name))
     placements = json.load(open(MANIFEST, encoding='utf8'))['placements']
     get_spreads(placements)
@@ -1119,7 +1122,7 @@ def main():
     if TARGET == 'artifact':
         # claude.ai không phục vụ .glb, và data: URI (glTF JSON nhúng base64) có thể bị CSP chặn.
         # Đổi đuôi thành .wasm (kiểu nhị phân được phục vụ nguyên vẹn); GLTFLoader nhận GLB qua magic bytes.
-        for name in ('boar', 'boar-m'):
+        for name in (MODEL, MODEL + '-m'):
             glb = os.path.join(OUT, 'models', name + '.glb')
             os.replace(glb, os.path.join(OUT, 'models', name + '.wasm'))
     get_spreads(placements)

@@ -1,4 +1,5 @@
-/* Trang chủ kiểu Dogstudio: lợn rừng 3D (web/lon rung) đi theo người đọc suốt trang.
+/* Trang chủ kiểu Dogstudio: lợn rừng 3D ("lợn đầu trang" — lợn con chồm giữa dây leo lá, tools/blender_lon_dau_trang.py)
+   đi theo người đọc suốt trang.
    - Mỗi phần (đầu trang, trích dẫn, mục lục, chân trang) có một "góc máy" riêng; cuộn tới đâu,
      con lợn lướt mượt (có quán tính) sang vị trí/góc xoay/kích thước của phần đó.
    - Ánh sáng đổi màu theo phần; rê chuột lên một chương trong mục lục -> nhuộm màu chương đó.
@@ -6,6 +7,7 @@
    - Cành cây/lá văng quanh trôi lững lờ. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const canvas = document.getElementById('boar');
@@ -13,10 +15,22 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // điện thoại / máy cảm ứng: mô hình nhẹ (ít lưới, texture 1024), độ phân giải dựng hình thấp hơn
 const light = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
-// Toạ độ mô hình (tools/blender_boar2.py): thân dài theo X, mũi ở +X, lưng +Y
-const NECK = new THREE.Vector3(0.45, 0.18, 0);
-// Tâm quay = trọng tâm thân lợn (không lấy tâm khung bao, vì khung bao kéo dài theo đuôi và cành lá văng)
-const PIVOT = new THREE.Vector3(0.15, 0.1, 0);
+// Toạ độ mô hình (in ra bởi tools/blender_lon_dau_trang.py, dòng HERO_CONST):
+// NECK = tâm xoay đầu; NECK0/AXIS/SPAN = vùng đầu (trọng số 0 -> 1 dọc trục gốc cổ -> giữa đầu);
+// HEAD_BASIS = hướng mõm / đỉnh đầu / ngang đầu (ngó = quanh đỉnh đầu, gật = quanh trục ngang, nghiêng = quanh mõm)
+// HERO_CONST_BEGIN (tools/blender_lon_dau_trang.py tự ghi lại đoạn này)
+const NECK = new THREE.Vector3(0.0212, 0.4539, 0.0635);
+const NECK0 = new THREE.Vector3(-0.0204, 0.3986, -0.0432);
+const AXIS = new THREE.Vector3(0.3275, 0.4349, 0.8388);
+const SPAN = new THREE.Vector2(0.0799, 0.2253);
+const HEAD_BASIS = new THREE.Matrix3().set(   // cột = FWD, UP, SIDE
+  0.3626, -0.028, -0.9315,
+  0.077, 0.997, 0.0,
+  0.9288, -0.0717, 0.3637);
+const FADE = new THREE.Vector2(-1.0905, -0.7905);   // mờ dần phần thấp nhất (ngọn dây leo)
+// Tâm quay = trọng tâm thân lợn (không lấy tâm khung bao, vì lá và dây leo trải rộng quanh)
+const PIVOT = new THREE.Vector3(0.0339, 0.1062, 0.0767);
+// HERO_CONST_END
 
 /* Góc máy cho từng phần: vị trí (x, y, z), xoay quanh trục đứng (ry), cúi/ngẩng (rx), cỡ (s),
    màu đèn viền trái/phải, độ sáng. ry = -π/2: mũi hướng thẳng về người xem. */
@@ -68,6 +82,11 @@ if (renderer) {
   const U = {
     uHead: { value: new THREE.Vector3() },
     uNeck: { value: NECK },
+    uNeck0: { value: NECK0 },
+    uAxis: { value: AXIS },
+    uSpan: { value: SPAN },
+    uBasis: { value: HEAD_BASIS },
+    uFade: { value: FADE },
     uTime: { value: 0 },
     uRim: { value: new THREE.Color(0x8f8cff) },
     uTint: { value: new THREE.Color(0xffffff) },   // màu chương đang chọn
@@ -82,6 +101,7 @@ if (renderer) {
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>
           uniform vec3 uHead; uniform vec3 uNeck; uniform float uHeadOn; uniform float uTime; varying float vLocalY;
+          uniform vec3 uNeck0; uniform vec3 uAxis; uniform vec2 uSpan; uniform mat3 uBasis;
           mat3 rotXYZ(vec3 a) {
             float cy = cos(a.x), sy = sin(a.x), cz = cos(a.y), sz = sin(a.y), cx = cos(a.z), sx = sin(a.z);
             mat3 ry = mat3(cy, 0., -sy, 0., 1., 0., sy, 0., cy);
@@ -90,11 +110,11 @@ if (renderer) {
             return ry * rz * rx;
           }
           float headW(vec3 p) {
-            return smoothstep(uNeck.x - 0.08, uNeck.x + 0.2, p.x) * smoothstep(-0.22, -0.06, p.y);
+            return smoothstep(uSpan.x, uSpan.y, dot(p - uNeck0, uAxis));
           }`)
         .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
           float hw = headW(position) * uHeadOn;
-          mat3 HR = rotXYZ(uHead * hw);
+          mat3 HR = uBasis * rotXYZ(uHead * hw) * transpose(uBasis);   // xoay trong hệ trục của đầu
           objectNormal = HR * objectNormal;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           transformed = HR * (transformed - uNeck) + uNeck;
@@ -104,20 +124,21 @@ if (renderer) {
           transformed += leaf * vec3(sin(uTime * 0.7 + ph.y) * 0.025, sin(uTime * 0.9 + ph.x) * 0.035, cos(uTime * 0.6 + ph.z) * 0.025);
           vLocalY = position.y;`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 uRim; uniform vec3 uTint; uniform float uTintAmt; varying float vLocalY;')
+        .replace('#include <common>', '#include <common>\nuniform vec3 uRim; uniform vec3 uTint; uniform float uTintAmt; uniform vec2 uFade; varying float vLocalY;')
         .replace('#include <dithering_fragment>', `#include <dithering_fragment>
           // nhuộm màu chương: giữ độ sáng tối của lông / bùn, thay sắc màu bằng màu chương
           float lum = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
           gl_FragColor.rgb = mix(gl_FragColor.rgb, uTint * lum * 1.9, uTintAmt);
           float rim = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 2.4);
           gl_FragColor.rgb += uRim * rim * (0.45 + uTintAmt * 0.6);
-          gl_FragColor.a *= smoothstep(-0.66, -0.42, vLocalY);`);
+          gl_FragColor.a *= smoothstep(uFade.x, uFade.y, vLocalY);`);
     };
     mat.customProgramCacheKey = () => 'boar-' + headOn;
   }
 
   let ready = false;
-  new GLTFLoader().load((light && window.MODEL_URL_M) || window.MODEL_URL, g => {
+  const draco = new DRACOLoader().setDecoderPath(new URL('./vendor/three/examples/jsm/libs/draco/gltf/', import.meta.url).href);
+  new GLTFLoader().setDRACOLoader(draco).load((light && window.MODEL_URL_M) || window.MODEL_URL, g => {
     g.scene.traverse(o => {
       if (o.isMesh) {
         const isBody = /body/i.test(o.name) || /body/i.test(o.parent?.name || '');
