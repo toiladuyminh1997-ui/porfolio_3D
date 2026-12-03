@@ -19,17 +19,17 @@ const light = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 // NECK = tâm xoay đầu; NECK0/AXIS/SPAN = vùng đầu (trọng số 0 -> 1 dọc trục gốc cổ -> giữa đầu);
 // HEAD_BASIS = hướng mõm / đỉnh đầu / ngang đầu (ngó = quanh đỉnh đầu, gật = quanh trục ngang, nghiêng = quanh mõm)
 // HERO_CONST_BEGIN (tools/blender_lon_dau_trang.py tự ghi lại đoạn này)
-const NECK = new THREE.Vector3(0.0198, 0.4539, 0.0641);
-const NECK0 = new THREE.Vector3(-0.0219, 0.3986, -0.0426);
+const NECK = new THREE.Vector3(0.0206, 0.3806, 0.0701);
+const NECK0 = new THREE.Vector3(-0.0248, 0.3204, -0.046);
 const AXIS = new THREE.Vector3(0.3275, 0.4349, 0.8388);
-const SPAN = new THREE.Vector2(0.0799, 0.2253);
+const SPAN = new THREE.Vector2(0.0871, 0.2453);
 const HEAD_BASIS = new THREE.Matrix3().set(   // cột = FWD, UP, SIDE
   0.3626, -0.028, -0.9315,
   0.077, 0.997, 0.0,
   0.9288, -0.0717, 0.3637);
-const FADE = new THREE.Vector2(-1.0905, -0.7905);   // mờ dần phần thấp nhất (ngọn dây leo)
+const FADE = new THREE.Vector2(-1.2387, -0.9387);   // mờ dần phần thấp nhất (ngọn dây leo)
 // Tâm quay = trọng tâm thân lợn (không lấy tâm khung bao, vì lá và dây leo trải rộng quanh)
-const PIVOT = new THREE.Vector3(0.0356, 0.1062, 0.076);
+const PIVOT = new THREE.Vector3(0.0672, 0.0547, 0.1527);
 // HERO_CONST_END
 
 /* Góc máy cho từng phần: vị trí (x, y, z), xoay quanh trục đứng (ry), cúi/ngẩng (rx), cỡ (s),

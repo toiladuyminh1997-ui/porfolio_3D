@@ -23,18 +23,43 @@ ROOT = r'E:\Profolio 3D\web'
 SRC = r'E:\Profolio 3D\lợn đầu trang\lợn đầu trang.blend'
 LIGHT = bool(os.environ.get('LIGHT'))
 # mỗi lần file blend đổi hình dáng -> đặt tên mới (build.py MODEL), để bản cũ trong docs/vNN giữ mô hình + HERO_CONST của nó
-NAME = os.environ.get('NAME', 'lon-dau-trang-2')
+NAME = os.environ.get('NAME', 'lon-dau-trang-3')
 OUT = os.path.join(ROOT, 'src', 'models', NAME + ('-m' if LIGHT else '') + '.glb')
 TEX = 1024 if LIGHT else 2048
 LEAF_FACES = 40000 if LIGHT else 90000
 BODY_H = 1.6          # chiều cao thân lợn sau chuẩn hoá (đơn vị three.js; con lợn cũ dài 2)
 FACE_RY = 1.943       # xoay sẵn quanh trục đứng: tối ưu cho mọi góc máy theo cuộn (đầu trang nhìn chéo ~40°, không góc nào nghiêng 90°)
 
+
+def saved_pose(path, rig_name):
+    """Tư thế ĐÃ LƯU trong file (đúng như người dùng thấy khi bấm Save).
+    Mở file bình thường thì Blender chạy action POSE_ref_lon_dau_trang (keyframe frame 1 của bản dựng đầu tiên)
+    và ghi đè mọi xương người dùng chỉnh tay mà chưa đặt keyframe -> phải đọc tư thế bằng append (chưa chạy animation)."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.objects = [rig_name]
+    r = dst.objects[0]
+    return {pb.name: (pb.rotation_mode, tuple(pb.rotation_quaternion), tuple(pb.rotation_euler),
+                      tuple(pb.location), tuple(pb.scale)) for pb in r.pose.bones}
+
+
+POSE = saved_pose(SRC, 'RIG_LON')
 bpy.ops.wm.open_mainfile(filepath=SRC)
-dg = bpy.context.evaluated_depsgraph_get()
 body = bpy.data.objects['LON_body']
 rig = bpy.data.objects['RIG_LON']
 leaf = bpy.data.objects['LA_ref']
+if rig.animation_data and rig.animation_data.action:
+    print('bỏ action', rig.animation_data.action.name, '-> dùng tư thế đã lưu trong file')
+    rig.animation_data.action = None
+changed = 0
+for pb in rig.pose.bones:
+    mode, q, e, loc, sc = POSE[pb.name]
+    if max(abs(a - b) for a, b in zip(q, pb.rotation_quaternion)) > 1e-4 or max(abs(a - b) for a, b in zip(loc, pb.location)) > 1e-4:
+        changed += 1
+    pb.rotation_mode = mode; pb.rotation_quaternion = q; pb.rotation_euler = e; pb.location = loc; pb.scale = sc
+print('xương khác với action cũ (giữ theo file):', changed)
+bpy.context.view_layer.update()
+dg = bpy.context.evaluated_depsgraph_get()
 
 # ---- 1. mesh thân đã pose (toạ độ thế giới)
 eb = body.evaluated_get(dg)
