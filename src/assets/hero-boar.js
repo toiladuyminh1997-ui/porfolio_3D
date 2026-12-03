@@ -19,8 +19,8 @@ const light = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 // NECK = tâm xoay đầu; NECK0/AXIS/SPAN = vùng đầu (trọng số 0 -> 1 dọc trục gốc cổ -> giữa đầu);
 // HEAD_BASIS = hướng mõm / đỉnh đầu / ngang đầu (ngó = quanh đỉnh đầu, gật = quanh trục ngang, nghiêng = quanh mõm)
 // HERO_CONST_BEGIN (tools/blender_lon_dau_trang.py tự ghi lại đoạn này)
-const NECK = new THREE.Vector3(0.0212, 0.4539, 0.0635);
-const NECK0 = new THREE.Vector3(-0.0204, 0.3986, -0.0432);
+const NECK = new THREE.Vector3(0.0198, 0.4539, 0.0641);
+const NECK0 = new THREE.Vector3(-0.0219, 0.3986, -0.0426);
 const AXIS = new THREE.Vector3(0.3275, 0.4349, 0.8388);
 const SPAN = new THREE.Vector2(0.0799, 0.2253);
 const HEAD_BASIS = new THREE.Matrix3().set(   // cột = FWD, UP, SIDE
@@ -29,7 +29,7 @@ const HEAD_BASIS = new THREE.Matrix3().set(   // cột = FWD, UP, SIDE
   0.9288, -0.0717, 0.3637);
 const FADE = new THREE.Vector2(-1.0905, -0.7905);   // mờ dần phần thấp nhất (ngọn dây leo)
 // Tâm quay = trọng tâm thân lợn (không lấy tâm khung bao, vì lá và dây leo trải rộng quanh)
-const PIVOT = new THREE.Vector3(0.0339, 0.1062, 0.0767);
+const PIVOT = new THREE.Vector3(0.0356, 0.1062, 0.076);
 // HERO_CONST_END
 
 /* Góc máy cho từng phần: vị trí (x, y, z), xoay quanh trục đứng (ry), cúi/ngẩng (rx), cỡ (s),
@@ -46,8 +46,11 @@ const KEYS = [
   // dải nhân vật: con lợn mờ hẳn để ảnh nhân vật nổi lên
   { sel: '.cast',  x: -1.6, y: -0.3, z: -1.2, ry: -0.9, rx: 0.05, s: 0.75, rimL: 0x7a5cff, rimR: 0x2ec5ff, light: 0.8, fade: 0.25 },
   { sel: '.contact', x: 1.35, y: -0.15, z: 0.6, ry: -4.4, rx: 0.0, s: 0.9, rimL: 0xff7a3c, rimR: 0x9b6bff, light: 1.0, fade: 0.9 },
-  { sel: '.foot',  x: 0.1,  y: 0.35, z: 1.6,  ry: -6.0,  rx: -0.1, s: 1.0,  rimL: 0xff7a3c, rimR: 0x7a5cff, light: 1.0, fade: 1 },     // cận cảnh cuối trang, rõ lại
+  { sel: '.foot',  x: 0.1,  y: 0.35, z: 1.6,  ry: -6.0,  rx: -0.1, s: 1.0,  rimL: 0xff7a3c, rimR: 0x7a5cff, light: 0.88, fade: 1 },     // cận cảnh cuối trang, rõ lại
 ].filter(k => document.querySelector(k.sel));   // mục nào không có trên trang thì bỏ
+
+// độ sáng tổng thể của con lợn đầu trang (lông sáng màu + lá cam -> cần nhẹ tay hơn nhiều so với con lợn rừng đen cũ)
+const LOOK = { key: 46, rim: 22, fill: 0.75, env: 0.3, exposure: 1.05, rimGlow: 0.12, rimTint: 0.35, tint: 1.5 };
 
 let renderer = null;
 try {
@@ -59,7 +62,7 @@ try {
 if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.AgXToneMapping;   // giống Blender (AgX): lông sáng không bị cháy trắng như ACES
   renderer.toneMappingExposure = 0;
 
   const scene = new THREE.Scene();
@@ -67,13 +70,14 @@ if (renderer) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
 
-  const key = new THREE.SpotLight(0xd8d0ff, 70, 20, 0.6, 0.7, 1.5);
+  // ánh sáng lấy theo file blend (đèn chính ấm trên-trái, đèn phụ lạnh yếu, đèn viền ấm sau lưng), giảm mạnh so với con lợn rừng đen cũ
+  const key = new THREE.SpotLight(0xfff0dc, LOOK.key, 20, 0.6, 0.7, 1.5);
   key.position.set(-2.2, 3.6, 4.6);
-  const rimL = new THREE.PointLight(0x7a5cff, 70, 12, 1.6);
+  const rimL = new THREE.PointLight(0x7a5cff, LOOK.rim, 12, 1.6);
   rimL.position.set(-3, 1.6, -2.2);
-  const rimR = new THREE.PointLight(0x2ec5ff, 70, 12, 1.6);
+  const rimR = new THREE.PointLight(0x2ec5ff, LOOK.rim, 12, 1.6);
   rimR.position.set(3, 0.8, -2);
-  const fill = new THREE.HemisphereLight(0x6a70c0, 0x050408, 0.35);
+  const fill = new THREE.HemisphereLight(0xc4c6d4, 0x1a1510, LOOK.fill);
   scene.add(key, key.target, rimL, rimR, fill);
 
   const boar = new THREE.Group();
@@ -94,7 +98,7 @@ if (renderer) {
   };
   // headOn = 1: thân lợn (đầu được uốn); 0: cành/lá (trôi lững lờ, không uốn theo đầu)
   function patch(mat, headOn) {
-    mat.envMapIntensity = 0.7;
+    mat.envMapIntensity = LOOK.env;
     mat.transparent = true;
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U, { uHeadOn: { value: headOn } });
@@ -128,9 +132,9 @@ if (renderer) {
         .replace('#include <dithering_fragment>', `#include <dithering_fragment>
           // nhuộm màu chương: giữ độ sáng tối của lông / bùn, thay sắc màu bằng màu chương
           float lum = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, uTint * lum * 1.9, uTintAmt);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, uTint * lum * ${LOOK.tint.toFixed(2)}, uTintAmt);
           float rim = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 2.4);
-          gl_FragColor.rgb += uRim * rim * (0.45 + uTintAmt * 0.6);
+          gl_FragColor.rgb += uRim * rim * (${LOOK.rimGlow.toFixed(2)} + uTintAmt * ${LOOK.rimTint.toFixed(2)});
           gl_FragColor.a *= smoothstep(uFade.x, uFade.y, vLocalY);`);
     };
     mat.customProgramCacheKey = () => 'boar-' + headOn;
@@ -219,7 +223,7 @@ if (renderer) {
     if (!ready || document.hidden) return;
     const t = reduce ? 0 : clock.elapsedTime;
     U.uTime.value = t;
-    exposure = Math.min(1.25, exposure + dt * 0.5);
+    exposure = Math.min(LOOK.exposure, exposure + dt * 0.5);
 
     // nội suy giữa hai góc máy gần nhất, rồi đuổi theo mềm (cảm giác có trọng lượng như Dogstudio)
     const k = scrollK();

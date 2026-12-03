@@ -22,7 +22,9 @@ except Exception:
 ROOT = r'E:\Profolio 3D\web'
 SRC = r'E:\Profolio 3D\lợn đầu trang\lợn đầu trang.blend'
 LIGHT = bool(os.environ.get('LIGHT'))
-OUT = os.path.join(ROOT, 'src', 'models', 'lon-dau-trang' + ('-m' if LIGHT else '') + '.glb')
+# mỗi lần file blend đổi hình dáng -> đặt tên mới (build.py MODEL), để bản cũ trong docs/vNN giữ mô hình + HERO_CONST của nó
+NAME = os.environ.get('NAME', 'lon-dau-trang-2')
+OUT = os.path.join(ROOT, 'src', 'models', NAME + ('-m' if LIGHT else '') + '.glb')
 TEX = 1024 if LIGHT else 2048
 LEAF_FACES = 40000 if LIGHT else 90000
 BODY_H = 1.6          # chiều cao thân lợn sau chuẩn hoá (đơn vị three.js; con lợn cũ dài 2)
