@@ -273,7 +273,7 @@ body.present .bar{display:none}
 body.present #deck{padding:0;gap:0;height:100vh;justify-content:center}
 body.present .page{display:none;box-shadow:none;border-radius:0}
 body.present .page.on{display:block}
-body.embed{background:transparent}body.embed .page{background:#07080b}
+body.embed{background:transparent;padding:0}body.embed .bar{display:none}body.embed #deck{padding:20px 0 60px;gap:20px}body.embed .page{background:#07080b}
 body.single{padding:0;background:#000}body.single .bar{display:none}body.single #deck{padding:0}
 body.single .page{box-shadow:none;border-radius:0}
 /* ---- in / PDF: đúng khổ 32 x 22 cm ---- */
@@ -376,11 +376,12 @@ body.single .page{box-shadow:none;border-radius:0}
     pages=[].slice.call(document.querySelectorAll('.page'));}
   // ?ch=K : chỉ các slide của chương K, trình chiếu vừa khung (nhúng trong trang Giải mã của web)
   var chm=/[?&]ch=([\w-]+)/.exec(location.search), embed=!!chm;
-  if(embed){document.body.classList.add('present','embed');pages.forEach(function(p){if(p.getAttribute('data-ch')!==chm[1])p.remove()});
+  if(embed){document.body.classList.add('embed');pages.forEach(function(p){if(p.getAttribute('data-ch')!==chm[1])p.remove()});
     pages=[].slice.call(document.querySelectorAll('.page'));}
   function fit(){
     if(printing) return;
     var pres=document.body.classList.contains('present');
+    if(embed){document.documentElement.style.setProperty('--s',Math.min((innerWidth-(innerWidth>700?48:16))/1600,1).toFixed(4));return;}   // nhúng: các slide xếp dọc, vừa bề ngang
     var w=innerWidth*(pres?1:.94), h=(innerHeight-(pres?0:56))*(pres?1:.9);
     var s=Math.min(w/1600,h/1100);
     if(!pres) s=Math.min(s*1.25,w/1600);   // khi cuộn thì ưu tiên chiều ngang
@@ -392,18 +393,11 @@ body.single .page{box-shadow:none;border-radius:0}
   function show(i){cur=Math.max(0,Math.min(pages.length-1,i));
     pages.forEach(function(p,k){p.classList.toggle('on',k===cur)});
     if(embed&&parent!==window) parent.postMessage({gm:'pos',i:cur,n:pages.length},'*');}
-  if(embed){
-    show(0);
-    addEventListener('message',function(e){var d=e.data||{}; if(d.gm==='go')show(cur+d.d); if(d.gm==='to')show(d.i);});
-    addEventListener('keydown',function(e){
-      if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>=0){show(cur+1);e.preventDefault()}
-      if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>=0){show(cur-1);e.preventDefault()}
-      if(e.key==='Escape'&&parent!==window) parent.postMessage({gm:'close'},'*');
-    });
-    document.getElementById('deck').addEventListener('click',function(e){show(cur+(e.clientX>innerWidth/2?1:-1));});
-    var tx=null;
-    addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
-    addEventListener('touchend',function(e){if(tx==null)return;var d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>40)show(cur+(d<0?1:-1));},{passive:true});
+  if(embed){   // trang Giải mã của web: cuộn đọc các slide của chương, báo slide đang xem cho trang cha
+    var report=function(){var best=0,bd=1e9;pages.forEach(function(p,k){var r=p.getBoundingClientRect();var d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<bd){bd=d;best=k}});
+      if(parent!==window) parent.postMessage({gm:'pos',i:best,n:pages.length},'*');};
+    addEventListener('scroll',report,{passive:true}); report();
+    addEventListener('keydown',function(e){ if(e.key==='Escape'&&parent!==window) parent.postMessage({gm:'close'},'*'); });
     return;
   }
   function visible(){var best=0,bd=1e9;pages.forEach(function(p,k){var d=Math.abs(p.getBoundingClientRect().top-60);if(d<bd){bd=d;best=k}});return best}

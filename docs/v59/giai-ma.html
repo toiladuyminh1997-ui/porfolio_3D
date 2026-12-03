@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giải mã — Dwarf in Wonderland</title>
+<meta name="description" content="Dwarf in Wonderland — Hành trình khám phá của Người Lùn. Tiểu thuyết giả tưởng minh hoạ 3D của Nguyễn Duy Minh.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d12'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23c9b48a' font-family='serif'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/aptima-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/aphrodite.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/giai-ma.css">
+</head>
+<body class="gm-page gm-loading">
+
+<canvas id="gm-gl" aria-hidden="true"></canvas>
+<header class="bar bar-home-page gm-bar">
+  <a class="brand" href="index.html">Dwarf in Wonderland</a>
+  <nav><a href="index.html#muc-luc">Mục lục</a><a href="doc-thu.html">Đọc thử</a><a href="nhan-vat.html">Nhân vật</a><a href="giai-ma.html">Giải mã</a><a href="index.html#lien-he">Liên hệ</a></nav>
+</header>
+<div class="gm-head">
+  <p class="gm-k">Dwarf in Wonderland · Giải mã</p>
+  <h1>Giải mã</h1>
+  <p class="gm-lead">Ẩn ý, biểu tượng và những con người thật phía sau từng chương — xoay quanh cây thế giới Yggdrasil.</p>
+</div>
+<div class="gm-pager"><button id="gm-prev" aria-label="Chương trước">&lt;&lt;</button><span id="gm-pager-t">—</span><button id="gm-next" aria-label="Chương sau">&gt;&gt;</button></div>
+<aside class="gm-index">
+  <p class="gm-index-h">Chín cõi của Yggdrasil</p>
+  <ol id="gm-list"></ol>
+  <p class="gm-hint">Kéo · lăn chuột · ← → để xoay · bấm tấm kính để mở giải mã</p>
+  <a class="gm-pdf" href="../giai-ma-slide/Giai-ma-Dwarf-in-Wonderland.pdf" download>Tải bản PDF (32 × 22 cm)</a>
+</aside>
+<div class="gm-cap"><span id="gm-cap-k"></span><span id="gm-cap-t"></span></div>
+<section class="gm-view" id="gm-view" hidden>
+  <div class="gm-v-bar">
+    <div class="gm-v-h"><span id="gm-v-k"></span><b id="gm-v-t"></b></div>
+    <div class="gm-v-nav"><span id="gm-v-n"></span><span class="gm-v-hint">cuộn để đọc</span></div>
+    <button class="gm-v-x" id="gm-v-x" aria-label="Đóng">Đóng ✕</button>
+  </div>
+  <iframe id="gm-frame" title="Slide giải mã" src="about:blank"></iframe>
+</section>
+<noscript><p class="gm-nojs">Trang cần JavaScript và WebGL — <a href="../giai-ma-slide/index.html">xem bộ slide giải mã</a>.</p></noscript>
+
+<script>window.GM={"deck": "../giai-ma-slide/index.html", "pdf": "../giai-ma-slide/Giai-ma-Dwarf-in-Wonderland.pdf", "items": [{"key": "x", "slug": "tong-quan", "label": "Tổng quan", "title": "Bức tranh toàn cảnh", "en": "The whole picture", "realm": "Giải mã · Tổng quan", "accent": "#d9c49a", "bg": "#0e1016", "img": "../img/page/x18996-541cf8-1455.webp", "n": 6}, {"key": "0", "slug": "chuong-0", "label": "Prologue", "title": "Dưới Những Tầng Rễ", "en": "Beneath the Roots", "realm": "Prologue · Midgard", "accent": "#9fb8d9", "bg": "#0b111c", "img": "../img/page/x27-9c7018-1452.webp", "n": 7}, {"key": "1", "slug": "chuong-1", "label": "Chương 1", "title": "Khu Vườn Thường Xanh", "en": "The Evergreen Garden", "realm": "Chương 1 · Alfheim", "accent": "#b7d38c", "bg": "#0c1610", "img": "../img/page/x183-17e2af-1455.webp", "n": 7}, {"key": "2", "slug": "chuong-2", "label": "Chương 2", "title": "Thung Lũng Vọng Âm", "en": "The Valley of Echoes", "realm": "Chương 2 · Muspelheim", "accent": "#e0a85e", "bg": "#17110b", "img": "../img/page/x408-5e0241-1452.webp", "n": 6}, {"key": "3", "slug": "chuong-3", "label": "Chương 3", "title": "Khoảng Trời Dưới Sâu", "en": "A Patch of Sky Below", "realm": "Chương 3 · Svartalfheim", "accent": "#82cfc4", "bg": "#08171a", "img": "../img/page/x724-a1d4a9-1452.webp", "n": 6}, {"key": "4", "slug": "chuong-4", "label": "Chương 4", "title": "Trưa Hè Thong Dong", "en": "A Leisurely Summer Noon", "realm": "Chương 4 · Jötunheim", "accent": "#efc66a", "bg": "#18140a", "img": "../img/page/x886-041382-1452.webp", "n": 6}, {"key": "5", "slug": "chuong-5", "label": "Chương 5", "title": "Vòm Trời Khói Trắng", "en": "The White Veil Above", "realm": "Chương 5 · Asgard", "accent": "#7fb4e6", "bg": "#121419", "img": "../img/page/x1129-4f15e3-1452.webp", "n": 7}, {"key": "6", "slug": "chuong-6", "label": "Chương 6", "title": "Mùa Đông Ửng Hồng", "en": "Winter’s Blush", "realm": "Chương 6 · Niflheim", "accent": "#efb2c0", "bg": "#191117", "img": "../img/page/x1619-f2fb28-1452.webp", "n": 6}, {"key": "7", "slug": "chuong-7", "label": "Chương 7", "title": "Khúc Hát Ru Của Đại Dương", "en": "The Ocean’s Lullaby", "realm": "Chương 7 · Vanaheim", "accent": "#72b8e6", "bg": "#061322", "img": "../img/page/x1995-d46142-1452.webp", "n": 5}, {"key": "8", "slug": "chuong-8", "label": "Chương 8", "title": "Sợi Tơ Đáy Vực", "en": "The Silk Strand", "realm": "Chương 8 · Helheim", "accent": "#b6a6ff", "bg": "#0a0c14", "img": "../img/page/x2347-1981bb-1452.webp", "n": 6}, {"key": "9", "slug": "chuong-9", "label": "Chương 9", "title": "Hồi Kết", "en": "The End", "realm": "Chương 9 · Midgard", "accent": "#ff8a4c", "bg": "#111315", "img": "../img/page/x2820-c89b14-1452.webp", "n": 5}]};</script><script type="importmap">{"imports": {"three": "./assets/vendor/three/build/three.module.min.js", "three/addons/": "./assets/vendor/three/examples/jsm/"}}</script><script type="module" src="assets/giai-ma.js"></script>
+</body>
+</html>

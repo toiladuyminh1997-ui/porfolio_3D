@@ -303,8 +303,6 @@ function close(push = true) {
   if (push && location.hash) history.pushState(null, '', location.pathname + location.search);
 }
 $('#gm-v-x').addEventListener('click', () => close());
-$('#gm-v-prev').addEventListener('click', () => frameEl.contentWindow?.postMessage({ gm: 'go', d: -1 }, '*'));
-$('#gm-v-next').addEventListener('click', () => frameEl.contentWindow?.postMessage({ gm: 'go', d: 1 }, '*'));
 addEventListener('message', e => {
   const d = e.data || {};
   if (d.gm === 'pos') $('#gm-v-n').textContent = `${d.i + 1} / ${d.n}`;
