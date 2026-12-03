@@ -48,8 +48,8 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_enqueue_script( 'gsap-scrolltrigger', $v . 'gsap/ScrollTrigger.min.js', array( 'gsap' ), '3.12.5', true );
 		wp_enqueue_script( 'lenis', $v . 'lenis/lenis.min.js', array(), '1.1.13', true );
 		wp_enqueue_script( 'gtr-home', GTR_URI . '/assets/home.js', array( 'gsap', 'gsap-scrolltrigger', 'lenis' ), GTR_VER, true );
-		wp_add_inline_script( 'gtr-home', 'window.MODEL_URL = ' . wp_json_encode( GTR_URI . '/models/lon-dau-trang-4.glb' )
-			. '; window.MODEL_URL_M = ' . wp_json_encode( GTR_URI . '/models/lon-dau-trang-4-m.glb' ) . ';', 'before' );   // bản nhẹ cho điện thoại
+		wp_add_inline_script( 'gtr-home', 'window.MODEL_URL = ' . wp_json_encode( GTR_URI . '/models/lon-dau-trang-5.glb' )
+			. '; window.MODEL_URL_M = ' . wp_json_encode( GTR_URI . '/models/lon-dau-trang-5-m.glb' ) . ';', 'before' );   // bản nhẹ cho điện thoại
 		gtr_enqueue_boar();
 	}
 

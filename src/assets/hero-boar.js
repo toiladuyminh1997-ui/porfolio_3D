@@ -19,24 +19,24 @@ const light = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 // NECK = tâm xoay đầu; NECK0/AXIS/SPAN = vùng đầu (trọng số 0 -> 1 dọc trục gốc cổ -> giữa đầu);
 // HEAD_BASIS = hướng mõm / đỉnh đầu / ngang đầu (ngó = quanh đỉnh đầu, gật = quanh trục ngang, nghiêng = quanh mõm)
 // HERO_CONST_BEGIN (tools/blender_lon_dau_trang.py tự ghi lại đoạn này)
-const NECK = new THREE.Vector3(0.0167, 0.3093, 0.057);
-const NECK0 = new THREE.Vector3(-0.0201, 0.2603, -0.0374);
+const NECK = new THREE.Vector3(0.0056, 0.3567, 0.0289);
+const NECK0 = new THREE.Vector3(-0.0321, 0.3066, -0.0677);
 const AXIS = new THREE.Vector3(0.3275, 0.4349, 0.8388);
-const SPAN = new THREE.Vector2(0.0707, 0.1993);
+const SPAN = new THREE.Vector2(0.0724, 0.204);
 const HEAD_BASIS = new THREE.Matrix3().set(   // cột = FWD, UP, SIDE
   0.3626, -0.028, -0.9315,
   0.077, 0.997, 0.0,
   0.9288, -0.0717, 0.3637);
-const FADE = new THREE.Vector2(-1.0064, -0.7064);   // mờ dần phần thấp nhất (ngọn dây leo)
+const FADE = new THREE.Vector2(-0.9588, -0.6588);   // mờ dần phần thấp nhất (ngọn dây leo)
 // Tâm quay = trọng tâm thân lợn (không lấy tâm khung bao, vì lá và dây leo trải rộng quanh)
-const PIVOT = new THREE.Vector3(0.0546, 0.0444, 0.1241);
+const PIVOT = new THREE.Vector3(0.0464, 0.0857, 0.1029);
 // HERO_CONST_END
 
 /* Góc máy cho từng phần: vị trí (x, y, z), xoay quanh trục đứng (ry), cúi/ngẩng (rx), cỡ (s),
    màu đèn viền trái/phải, độ sáng. ry = -π/2: mũi hướng thẳng về người xem. */
 // fade: độ rõ của con lợn (1 = rõ). Mục lục có 2 điểm (đầu + cuối) để con lợn đứng yên một chỗ suốt danh sách.
 const KEYS = [
-  { sel: '.hero',  x: 1.1,  y: -0.3,  z: 1.9,  ry: -1.25, rx: 0.06, s: 1.0,  rimL: 0x7a5cff, rimR: 0x2ec5ff, light: 1.0, fade: 1,
+  { sel: '.hero',  sx: 0.52, sa: 1.12, x: 1.15, y: 0.0,  z: 1.9,  ry: -2.2,  rx: 0.0,  s: 1.12,  rimL: 0x7a5cff, rimR: 0x2ec5ff, light: 1.0, fade: 1,
     ph: { x: 0.3, y: -0.5, z: 1.9, s: 0.85 } },     // cận đầu, bên phải  (ph = điện thoại dọc: khoảng trống giữa tiêu đề và đoạn giới thiệu)
   { sel: '.quote', x: -1.85, y: -0.1, z: 0.2,  ry: -3.0,  rx: 0.0,  s: 0.95, rimL: 0x9b6bff, rimR: 0xff7a3c, light: 1.0, fade: 1,
     ph: { x: 0, y: 0.6, z: 0.2, s: 0.85 } },     // toàn thân nhảy, bên trái  (điện thoại: phía trên câu trích dẫn)
@@ -55,6 +55,10 @@ const KEYS = [
 const SIZE = { desk: 0.8, phone: 0.7 };
 // tác giả không muốn con lợn cử động (đầu, thở, lá trôi, nghiêng theo chuột): chỉ còn đổi vị trí theo cuộn trang
 const ANIM = false;
+// con lợn là phù điêu dẹt: nhìn chéo trông như gãy -> luôn quay đúng góc của file blend (camera CAM_tranh, nhìn nghiêng 90°).
+// tools/blender_lon_dau_trang.py xoay sẵn mô hình FACE_RY = 1.943 -> quay ngược lại, cộng thêm góc từ vị trí con lợn tới camera.
+const FACE_RY = 1.943, PAINT_VIEW = true;
+// sx: vị trí ngang theo tỉ lệ nửa bề rộng khung nhìn (0 = giữa, 1 = mép phải) — giữ đúng chỗ trên mọi tỉ lệ màn hình
 
 // độ sáng tổng thể của con lợn đầu trang (lông sáng màu + lá cam -> cần nhẹ tay hơn nhiều so với con lợn rừng đen cũ)
 const LOOK = { key: 46, rim: 22, fill: 0.75, env: 0.3, exposure: 1.05, rimGlow: 0.12, rimTint: 0.35, tint: 1.5 };
@@ -216,6 +220,12 @@ if (renderer) {
   let portrait = false;
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
+    const camZ = innerWidth < innerHeight ? 9 : 6, tanH = Math.tan(THREE.MathUtils.degToRad(15));
+    const asp = innerWidth / innerHeight;
+    for (const k of KEYS) {
+      if (k.sx !== undefined) k.x = k.sx * (camZ - k.z) * tanH * asp;
+      if (k.sa !== undefined) k.s = k.sa * Math.min(1, Math.sqrt(asp / 2));   // màn hẹp: nhỏ lại cho vừa khoảng trống bên phải chữ
+    }
     camera.aspect = innerWidth / innerHeight;
     portrait = innerWidth < innerHeight;
     camera.position.set(0, 0.2, portrait ? 9 : 6);
@@ -252,6 +262,7 @@ if (renderer) {
       if (portrait && p === 'x' && !(KA.ph && 'x' in KA.ph)) target *= 0.35;   // điện thoại: giữ con lợn gần giữa
       cur[p] += (target - cur[p]) * damp;
     }
+    if (PAINT_VIEW) { cur.ry = -FACE_RY - Math.atan2(cur.x, camera.position.z - cur.z); cur.rx = 0; }
     // màu: chương đang rê chuột > chương đang sáng theo cuộn > màu của góc máy
     const act = actRow();
     const want = tint || (act ? actColor.set(act.dataset.accent) : null);

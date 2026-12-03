@@ -23,7 +23,7 @@ ROOT = r'E:\Profolio 3D\web'
 SRC = r'E:\Profolio 3D\lợn đầu trang\lợn đầu trang.blend'
 LIGHT = bool(os.environ.get('LIGHT'))
 # mỗi lần file blend đổi hình dáng -> đặt tên mới (build.py MODEL), để bản cũ trong docs/vNN giữ mô hình + HERO_CONST của nó
-NAME = os.environ.get('NAME', 'lon-dau-trang-4')
+NAME = os.environ.get('NAME', 'lon-dau-trang-5')
 OUT = os.path.join(ROOT, 'src', 'models', NAME + ('-m' if LIGHT else '') + '.glb')
 TEX = 1024 if LIGHT else 2048
 LEAF_FACES = 40000 if LIGHT else 90000

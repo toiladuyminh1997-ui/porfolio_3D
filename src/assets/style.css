@@ -130,9 +130,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .home-boar .hero { place-items: center start; }
 .home-boar .hero-text { text-align: left; padding: 0 0 0 clamp(16px, 8vw, 140px); }
 .wf:not(.fonts-ok) .hero-title { visibility: hidden; }   /* ẩn tới khi phông đã tải (home.js), tránh nhảy dòng */
-.home-boar .hero-title { font-size: clamp(3.2rem, 10vw, 10rem); line-height: 1.22; max-width: 6.2em; text-shadow: 0 8px 50px rgba(0,0,0,.6); }
+.home-boar .hero-title { font-size: clamp(3.2rem, min(10vw, 14vh), 10rem); line-height: 1.22; max-width: 6.2em; text-shadow: 0 8px 50px rgba(0,0,0,.6); }
 @media (max-width: 700px) { .home-boar .hero-title { line-height: 1.4; } }   /* điện thoại: nét D, W, f của Aphrodite dài, cần cách dòng rộng hơn */
-.home-boar .hero-kicker { margin-bottom: clamp(44px, 7vw, 110px); }   /* chữ hoa Aphrodite cao: chừa chỗ cho nét chữ D, W */
+.home-boar .hero-kicker { margin-bottom: clamp(30px, min(7vw, 8vh), 110px); }   /* chữ hoa Aphrodite cao: chừa chỗ cho nét chữ D, W */
 @media (max-width: 480px) { .hero-kicker { letter-spacing: .22em; font-size: .66rem; } }   /* giữ dòng giới thiệu trên một dòng */
 .home-boar .hero-en { margin-top: 18px; }
 .hero-intro {
