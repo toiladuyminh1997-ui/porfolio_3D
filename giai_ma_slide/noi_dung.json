@@ -1,0 +1,2215 @@
+{
+ "_huong_dan": "Sửa chữ ở file này rồi chạy: python tools/build_giai_ma_slide.py (trong thư mục web/). Mỗi phần tử trong 'slides' là một trang 32x22 cm. 'ch' = chương (dùng màu của chương). Ảnh: đường dẫn tính từ web/ (vd '../hai/hai copy.jpg'), 'char:<tên>' = nhân vật 3D, 'src:<file>' = ảnh trích từ PDF giải mã (giai_ma_slide/_src), 'alice:<file>' = tranh Tenniel (giai_ma_slide/_alice). Sau dấu # là cách cắt ảnh: f = khung mặt, c<x>,<y>,<cạnh>, b<x0>,<y0>,<x1>,<y1>. Thẻ nhân vật: 'face' = ảnh mặt thật, 'real' = tên ngoài đời, 'pron' = cách đọc, 'nm' = ý nghĩa tên. **chữ** = in đậm màu nhấn.",
+ "meta": {
+  "title": "Giải mã — Dwarf in Wonderland"
+ },
+ "themes": {
+  "x": {
+   "name": "Giải mã",
+   "bg": "#0e1016",
+   "accent": "#d9c49a"
+  },
+  "0": {
+   "name": "Prologue · Midgard",
+   "bg": "#0b111c",
+   "accent": "#9fb8d9"
+  },
+  "1": {
+   "name": "Chương 1 · Alfheim",
+   "bg": "#0c1610",
+   "accent": "#b7d38c"
+  },
+  "2": {
+   "name": "Chương 2 · Muspelheim",
+   "bg": "#17110b",
+   "accent": "#e0a85e"
+  },
+  "3": {
+   "name": "Chương 3 · Svartalfheim",
+   "bg": "#08171a",
+   "accent": "#82cfc4"
+  },
+  "4": {
+   "name": "Chương 4 · Jötunheim",
+   "bg": "#18140a",
+   "accent": "#efc66a"
+  },
+  "5": {
+   "name": "Chương 5 · Asgard",
+   "bg": "#121419",
+   "accent": "#7fb4e6"
+  },
+  "6": {
+   "name": "Chương 6 · Niflheim",
+   "bg": "#191117",
+   "accent": "#efb2c0"
+  },
+  "7": {
+   "name": "Chương 7 · Vanaheim",
+   "bg": "#061322",
+   "accent": "#72b8e6"
+  },
+  "8": {
+   "name": "Chương 8 · Helheim",
+   "bg": "#0a0c14",
+   "accent": "#b6a6ff"
+  },
+  "9": {
+   "name": "Chương 9 · Midgard",
+   "bg": "#111315",
+   "accent": "#ff8a4c"
+  }
+ },
+ "slides": [
+  {
+   "type": "cover",
+   "ch": "x",
+   "bg": "docs/img/page/x45-f8edf3-1774.webp",
+   "dim": 0.35,
+   "bg_pos": "60% center",
+   "kicker": "Giải mã",
+   "title": "Dwarf in Wonderland",
+   "subtitle": "Hành trình khám phá của Người Lùn",
+   "author": "Nguyễn Duy Minh",
+   "note": "Những biểu tượng, cõi giới ẩn và những con người thật phía sau từng chương — được chính tác giả lần lượt giải mã."
+  },
+  {
+   "type": "intro",
+   "ch": "x",
+   "label": "Lời mở đầu",
+   "bg": "docs/img/page/x88-929907-1322.webp",
+   "dim": 0.8,
+   "kicker": "Trước khi bắt đầu",
+   "title": "Một vở kịch lớn trên sân khấu của ký ức",
+   "lead": [
+    "Toàn bộ hạt giống của thế giới này nảy mầm từ một nơi chẳng hề có chút phép màu nào: **giường bệnh**. Mọi thứ bắt đầu từ ngày 29 tháng 3 — gần ba trăm sáu mươi lăm ngày để một ý tưởng mơ hồ hoá thành một thế giới có tuyết rơi, có lửa rèn và có cả những nhịp đập rất thật.",
+    "Hơn cả một câu chuyện giả tưởng, tác phẩm là **lời cảm ơn** gửi tới những người bạn. Mỗi nhân vật trên hành trình của Modir đều mang bóng dáng, tính cách của một con người bằng xương bằng thịt ngoài đời thực.",
+    "Hãy tưởng tượng cuốn sách là một vở kịch lớn trên sân khấu của ký ức: những người bạn là diễn viên, còn tác giả vừa là đạo diễn đứng sau cánh gà, vừa là gã diễn viên chính vụng về bước qua từng màn kịch."
+   ],
+   "cards": [],
+   "foot": "Mỗi chương trong bộ giải mã gồm: cõi giới ẩn · nhân vật, ý nghĩa tên & người thật · hình ảnh trong Alice · biểu tượng · ý nghĩa chương."
+  },
+  {
+   "type": "table",
+   "ch": "x",
+   "label": "Bản đồ hành trình",
+   "cls": "quotes",
+   "bg": "docs/img/page/x203-1808b8-2400.webp",
+   "dim": 0.9,
+   "kicker": "Bản đồ hành trình",
+   "title": "Chín chặng đường, chín cõi giới",
+   "cols": [
+    "Chương",
+    "Cõi giới",
+    "Nhân vật · người thật",
+    "Bài học — câu kết chương trong sách"
+   ],
+   "rows": [
+    [
+     "Mở đầu",
+     "Midgard",
+     "Modir · tác giả",
+     "“Có những cây nấm không mọc lên từ đất. Chúng mọc trong trái tim của những kẻ đã quá lâu không còn biết mình thuộc về đâu.”"
+    ],
+    [
+     "Chương 1",
+     "Alfheim",
+     "Henri & Marquise · Hải & Minh Anh",
+     "“Có những cuộc gặp gỡ không sinh ra để thay đổi số phận… chỉ lặng lẽ đặt vào trái tim một ngọn lửa nhỏ, đủ để soi sáng thêm một đoạn đường.”"
+    ],
+    [
+     "Chương 2",
+     "Muspelheim",
+     "Luthar & Luthard · Lâm & Lân",
+     "“Chiến thắng vĩ đại nhất không phải là vượt qua người đứng cạnh mình, mà là vẫn còn có người đứng cạnh mình sau mọi cuộc chiến.”"
+    ],
+    [
+     "Chương 3",
+     "Svartalfheim",
+     "Livia · Ly",
+     "“Tri thức giúp ta am hiểu thế giới. Nhưng trải nghiệm mới giúp ta thấu hiểu chính mình.”"
+    ],
+    [
+     "Chương 4",
+     "Jötunheim",
+     "Thalia & Rhu · Tít & Ruốc",
+     "“Thời gian không chờ đợi bất kỳ ai. Nhưng nó luôn dành phần thưởng cho những ai biết chờ đợi.”"
+    ],
+    [
+     "Chương 5",
+     "Asgard",
+     "Osman & các Lãnh chúa Bọ · anh em Fratoz",
+     "“Đừng cố gọt giũa bản thân để vừa vặn với khuôn mẫu của người khác. Hãy cứ là chính mình.”"
+    ],
+    [
+     "Chương 6",
+     "Niflheim",
+     "Mira & Halina · My & Hương",
+     "“Không phải cuộc chia ly nào cũng mang theo nuối tiếc; có những lần buông tay chỉ để giữ một ký ức mãi vẹn nguyên.”"
+    ],
+    [
+     "Chương 7",
+     "Vanaheim",
+     "Dagny & Thyra · Dung & Tiên",
+     "“Chữa lành không phải là xoá sạch mọi vết sẹo, mà là học cách đặt gánh nặng xuống và mỉm cười tiếp tục lên đường.”"
+    ],
+    [
+     "Chương 8",
+     "Helheim",
+     "Nheil · Nhi",
+     "“Những sợi dây trói buộc đáng sợ nhất không làm ta đau đớn, chúng chỉ vỗ về ta tin rằng mọi bước chân đều là tự nguyện.”"
+    ],
+    [
+     "Chương 9",
+     "Midgard",
+     "Odin",
+     "“Hạnh phúc không phải là đi tìm một thế giới hoàn hảo để thuộc về, mà là học cách yêu thương chính con người không hoàn hảo của mình.”"
+    ]
+   ]
+  },
+  {
+   "type": "feature",
+   "ch": "x",
+   "img_w": 560,
+   "kicker": "Chìa khoá thứ nhất",
+   "title": "Yggdrasil — mỗi cõi một loài cây",
+   "img": "docs/img/page/x88-929907-1322.webp",
+   "text": [
+    "Yggdrasil là cây tần bì khổng lồ nối liền **Chín cõi**. Trên hành trình, mỗi cõi Modir đi qua đều mang một loài cây riêng:"
+   ],
+   "points": [
+    [
+     "Mở đầu · Midgard",
+     "Rễ Yggdrasil trùm lên nhà vỏ ốc; cội cây khô bên giá treo cổ."
+    ],
+    [
+     "1 · Alfheim",
+     "Cây táo — vườn táo trường sinh của Idun, “chưa từng ngừng đơm hoa kết trái”."
+    ],
+    [
+     "2 · Muspelheim",
+     "Cây thông — rừng thông cổ đỏ rực hoàng hôn."
+    ],
+    [
+     "3 · Svartalfheim",
+     "Cây bách và đồi nho nước Ý; dưới thư viện là rễ cây bị rồng gặm."
+    ],
+    [
+     "4 · Jötunheim",
+     "Cây sồi già và cây liễu bên hồ."
+    ],
+    [
+     "5 · Asgard",
+     "Cây sồi khổng lồ giữa quảng trường, rừng nấm khổng lồ và hoa tulip."
+    ],
+    [
+     "6 · Niflheim",
+     "Rừng bạch dương phủ tuyết và thung lũng hoa hồng."
+    ],
+    [
+     "7 · Vanaheim",
+     "San hô và rong biển."
+    ],
+    [
+     "8 · Helheim",
+     "Không loài cây nào sống nổi — cả nhánh san hô của Thyra cũng hoá xám."
+    ],
+    [
+     "9 · Midgard",
+     "Trở lại cội cây khô năm xưa giữa rừng tuyết."
+    ]
+   ]
+  },
+  {
+   "type": "divider",
+   "ch": "0",
+   "label": "Chương mở đầu",
+   "bg": "docs/img/page/x45-f8edf3-1774.webp",
+   "dim": 0.55,
+   "tapestry": "docs/img/page/x27-9c7018-1452.webp",
+   "title": "Dưới Những Tầng Rễ",
+   "title_en": "Beneath the Roots",
+   "realm": "Midgard — Trần gian",
+   "summary": "Gã thợ rèn người lùn mang lời nguyền nấm mốc bước tới giá treo cổ — và Odin mở cho cậu cánh cổng sang Wonderland."
+  },
+  {
+   "type": "feature",
+   "ch": "0",
+   "kicker": "Cõi giới ẩn · Chương mở đầu",
+   "title": "Midgard — Trần gian",
+   "img": "docs/img/c0/x49-9e38e1-900.webp",
+   "text": [
+    "Cõi giữa của Cửu Giới, nơi loài người sinh sống."
+   ],
+   "points": [
+    [
+     "Trong truyện",
+     "Midgard đang cải đạo theo Thiên Chúa, bỏ thờ Odin bản địa. Người lùn là những kẻ cuối cùng còn thờ thần."
+    ],
+    [
+     "Ẩn ý",
+     "Một vị thần bị thế gian lãng quên — Odin muốn thu lại các cõi của mình, và hành trình của Modir chính là một phần âm mưu ấy."
+    ],
+    [
+     "Loài cây",
+     "Rễ Yggdrasil trùm lên nhà vỏ ốc; cội cây khô bên giá treo cổ."
+    ],
+    [
+     "Bối cảnh",
+     "Các vương quốc Bắc Âu cổ, mùa đông băng tuyết cô đơn."
+    ]
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "0",
+   "kicker": "Hình ảnh nhân vật người lùn",
+   "title": "Modir — người lữ hành bền bỉ",
+   "chars": [
+    {
+     "img": "tt:modir#trim",
+     "real": "Tác giả — Duy Minh",
+     "name": "Modir",
+     "pron": "Mơ-đia",
+     "role": "Gã thợ rèn người lùn",
+     "nm": "Minh · Bắc Âu · chữ M · “Cuộc hành trình” — gốc Bắc Âu cổ móðr: người lữ hành bước đi bền bỉ, không biết mỏi mệt qua sương tuyết.",
+     "points": [
+      [
+       "Người lùn",
+       "Người lùn Bắc Âu giỏi chế tác, làm ra những món đồ thần kỳ, nhưng ẩn mình trong lòng đất, không hào nhoáng (kiểu những người thợ cơ khí). Bước chuyển từ Bách khoa (khoa học – trí tuệ) sang thiết kế (nghệ sĩ)."
+      ],
+      [
+       "Nấm mốc",
+       "Dấu hiệu của phân huỷ, tàn phai; sự bế tắc, trì trệ. Anh chán Bách khoa, công việc khi ấy không cho anh bộc lộ mong muốn."
+      ],
+      [
+       "Mũ lợn rừng",
+       "Vì “xấu và béo” — sự tự ti. Ngoài ra là sự hoang dã và xù xì."
+      ],
+      [
+       "Hoa văn Bắc Âu",
+       "Trên trang phục, đồ rèn — gốc rễ của cả thế giới truyện."
+      ]
+     ],
+     "photo": [
+      [
+       "../chân dung Nguyễn Duy Minh.jfif",
+       ""
+      ]
+     ]
+    }
+   ],
+   "note": "Một nhân vật khó hoà nhập vì tự ti và chán nản bắt đầu hành trình mở lòng. Mỗi người bạn gặp trên đường cũng có vấn đề riêng — hành trình không chỉ để chữa bệnh, mà để cùng nhau chia sẻ."
+  },
+  {
+   "type": "gallery",
+   "ch": "0",
+   "cols": 3,
+   "kicker": "Bối cảnh · Chương mở đầu",
+   "title": "Lò rèn vỏ ốc dưới những tầng rễ",
+   "items": [
+    {
+     "img": "src:p02_x64.png",
+     "h": "Lò rèn vỏ ốc",
+     "t": "Sự khép kín, ranh giới an toàn — như lối sống chui lủi của ốc sên. Trên vỏ ốc là cây khổng lồ."
+    },
+    {
+     "img": "src:p02_x65.png",
+     "h": "Cây khổng lồ",
+     "t": "Yggdrasil — cây thế giới, xuyên suốt ở mọi cõi."
+    },
+    {
+     "img": "src:p02_x70.png",
+     "h": "Mùa đông băng tuyết",
+     "t": "Khung cảnh mùa đông cô đơn."
+    },
+    {
+     "img": "docs/img/page/x81-d41d37-1774.webp",
+     "h": "Vũ hội",
+     "t": "Sự vui vẻ — rất nhiều anh em, bạn bè có mặt trong vai nhân vật phụ."
+    },
+    {
+     "img": "src:p02_x66.png",
+     "h": "Logo Bách Khoa",
+     "t": "Giấu trong lò rèn — quãng đời Bách khoa của tác giả."
+    },
+    {
+     "img": "docs/img/page/x113-079042-1456.webp",
+     "h": "Đôi tay mọc nấm",
+     "t": "Nỗi tuyệt vọng hoá thành lời nguyền — nấm cắm rễ vào da thịt."
+    }
+   ]
+  },
+  {
+   "type": "people_map",
+   "ch": "0",
+   "kicker": "Những gương mặt thật",
+   "title": "Thầy cô Arena, bạn bè và người thân",
+   "img": "src:p04_x81.png",
+   "box": [
+    330,
+    372,
+    940,
+    528
+   ],
+   "r": 52,
+   "people": [
+    {
+     "img": "src:p04_x85.png#sq",
+     "name": "Thầy Hưng",
+     "face": [
+      0.374,
+      0.52
+     ],
+     "pos": [
+      290,
+      250
+     ],
+     "role": "3D"
+    },
+    {
+     "img": "src:p04_x86.png#sq",
+     "name": "Thầy Lâm Đức",
+     "face": [
+      0.431,
+      0.528
+     ],
+     "pos": [
+      460,
+      250
+     ],
+     "role": "3D"
+    },
+    {
+     "img": "src:p04_x83.png#sq",
+     "name": "Thầy Khoa",
+     "face": [
+      0.472,
+      0.525
+     ],
+     "pos": [
+      630,
+      250
+     ],
+     "role": "3D"
+    },
+    {
+     "img": "src:p04_x84.png#sq",
+     "name": "Thầy Khải",
+     "face": [
+      0.518,
+      0.548
+     ],
+     "pos": [
+      800,
+      250
+     ],
+     "role": "3D"
+    },
+    {
+     "img": "src:p04_x88.png#sq",
+     "name": "Thầy Lợi",
+     "face": [
+      0.533,
+      0.578
+     ],
+     "pos": [
+      970,
+      250
+     ],
+     "role": "2D"
+    },
+    {
+     "img": "src:p04_x87.png#sq",
+     "name": "Thầy Hà",
+     "face": [
+      0.583,
+      0.52
+     ],
+     "pos": [
+      1140,
+      250
+     ],
+     "role": "2D"
+    },
+    {
+     "img": "src:p04_x82.png#c75,200,320",
+     "name": "Thầy Đức",
+     "face": [
+      0.647,
+      0.558
+     ],
+     "pos": [
+      1310,
+      250
+     ],
+     "role": "Giám đốc đào tạo"
+    },
+    {
+     "img": "src:p04_x94.png#sq",
+     "name": "Cô Linh",
+     "role": "Phòng Đào tạo",
+     "face": [
+      0.333,
+      0.561
+     ],
+     "pos": [
+      190,
+      516
+     ]
+    },
+    {
+     "img": "src:p04_x89.png#sq",
+     "name": "Cô Huyền",
+     "role": "Phòng Đào tạo",
+     "face": [
+      0.286,
+      0.571
+     ],
+     "pos": [
+      190,
+      746
+     ]
+    },
+    {
+     "img": "src:p04_x91.png#sq",
+     "name": "Thảo",
+     "face": [
+      0.897,
+      0.571
+     ],
+     "pos": [
+      1410,
+      456
+     ]
+    },
+    {
+     "img": "src:p04_x90.png#sq",
+     "name": "Bích",
+     "face": [
+      0.856,
+      0.578
+     ],
+     "pos": [
+      1410,
+      616
+     ]
+    },
+    {
+     "img": "src:p04_x92.png#sq",
+     "name": "Quân",
+     "face": [
+      0.785,
+      0.561
+     ],
+     "pos": [
+      1410,
+      776
+     ]
+    },
+    {
+     "img": "src:p04_x93.png#sq",
+     "name": "Đại",
+     "face": [
+      0.729,
+      0.588
+     ],
+     "pos": [
+      1410,
+      936
+     ]
+    }
+   ]
+  },
+  {
+   "type": "gallery",
+   "ch": "0",
+   "cols": 4,
+   "kicker": "Bối cảnh · Chương mở đầu",
+   "title": "Giá treo cổ và cánh cổng sang Wonderland",
+   "items": [
+    {
+     "img": "src:p05_x98.png",
+     "h": "Lê bước ra giá treo cổ",
+     "t": "Góc nhìn từ trên cao thể hiện sự cô đơn. Có những con quạ theo dõi."
+    },
+    {
+     "img": "docs/img/page/x150-bb9713-1451.webp",
+     "h": "Những con quạ",
+     "t": "Đôi mắt của Odin dõi theo từ trên cành cây khô."
+    },
+    {
+     "img": "src:p05_x100.png",
+     "h": "Cánh cổng từ thân cây",
+     "t": "Odin đứng sau, kiểu “cánh cổng ta mở ra cho mày”."
+    },
+    {
+     "img": "docs/img/page/x198-c9ea92-1788.webp",
+     "h": "Sang Wonderland",
+     "t": "Hành trình diệu kỳ khi gặp được những người bạn — nơi thay đổi cuộc đời, cho anh cơ hội mới."
+    }
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "0",
+   "kicker": "Hình ảnh nhân vật thần Odin",
+   "title": "Thần Odin & đôi quạ",
+   "chars": [
+    {
+     "img": "tt:odin#trim",
+     "name": "Odin",
+     "role": "Cha Chư Thần · thần của giá treo cổ",
+     "points": [
+      [
+       "Hình ảnh thần Odin",
+       "Đại diện cho sự khao khát tri thức, cái giá của sự khôn ngoan và sự chấp nhận hy sinh."
+      ],
+      [
+       "Mặt tối",
+       "Thần cũng đại diện cho sự lừa lọc, thần chiến tranh, thần của giá treo cổ. Thần lấy sức mạnh từ việc hiến tế và ăn nỗi tuyệt vọng."
+      ]
+     ]
+    },
+    {
+     "img": "src:p05_x103.png",
+     "name": "Huginn & Muninn",
+     "role": "Đôi quạ của Odin",
+     "points": [
+      [
+       "Biểu tượng",
+       "Trí tuệ, sự thấu thị và sự thức tỉnh."
+      ],
+      [
+       "Vai trò",
+       "“Đôi mắt và đôi tai” của vị thần tối cao — thu thập tri thức, kết nối quá khứ, hiện tại và tương lai."
+      ],
+      [
+       "Trong truyện",
+       "Kẻ theo dõi cả hành trình — trong tán cây mỗi chương luôn có một con quạ."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "divider",
+   "ch": "1",
+   "label": "Chương 1",
+   "bg": "docs/img/page/x341-5056ce-1859.webp",
+   "dim": 0.5,
+   "tapestry": "docs/img/page/x183-17e2af-1455.webp",
+   "title": "Khu Vườn Thường Xanh",
+   "title_en": "The Evergreen Garden",
+   "realm": "Alfheim — cõi Tiên ánh sáng",
+   "summary": "Bữa tiệc trà bất tận trong khu vườn Rococo, nơi không ai hỏi về những vết nấm."
+  },
+  {
+   "type": "feature",
+   "ch": "1",
+   "kicker": "Cõi giới ẩn · Chương 1",
+   "title": "Alfheim — cõi Tiên ánh sáng",
+   "img": "docs/img/page/x214-2322c8-1607.webp",
+   "text": [
+    "Nơi ở của tộc Tiên ánh sáng (Light Elf), cai quản thiên nhiên và sự sinh nở."
+   ],
+   "points": [
+    [
+     "Trong truyện",
+     "Khu vườn Pháp thời Rococo rực rỡ — “dường như chưa từng biết đến mùa đông”."
+    ],
+    [
+     "Loài cây",
+     "Cây táo trường sinh của nữ thần Idun: “Chỉ cần khu vườn còn giữ được một trái táo chín trên cành… nơi này vẫn mãi xanh tươi như thuở ban đầu.”"
+    ],
+    [
+     "Mùa",
+     "Mùa xuân."
+    ]
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "1",
+   "kicker": "Hình ảnh nhân vật · Chương 1",
+   "title": "Đôi quý tộc của khu vườn",
+   "chars": [
+    {
+     "img": "tt:henri#trim",
+     "real": "Hải",
+     "name": "Henri",
+     "pron": "Hăng-ri",
+     "role": "Nam tước sừng hươu",
+     "nm": "Pháp · chữ H · “Cao quý” — tên truyền thống của các vị vua nước Pháp, biểu trưng cho sự cao quý, quyền uy và chuẩn mực.",
+     "points": [
+      [
+       "Sừng hươu",
+       "Sự cao quý và tri thức."
+      ],
+      [
+       "Đàn mandolin",
+       "Kết nối mãnh liệt với âm nhạc — tôn vinh Hải làm DJ."
+      ],
+      [
+       "Mặt nạ",
+       "Người nội tâm, bên ngoài vẫn có vỏ bọc."
+      ],
+      [
+       "Mũ chóp cao",
+       "Trang phục quý tộc thế kỷ 17–18; chiếc mũ vinh danh Thợ Mũ Điên."
+      ]
+     ],
+     "photo": "real:hải.jpg"
+    },
+    {
+     "img": "tt:marquise#trim",
+     "real": "Minh Anh",
+     "name": "Marquise",
+     "pron": "Mác-ki",
+     "role": "Nữ quý tộc sừng cừu",
+     "nm": "Pháp · chữ Ma · “Quý tộc” — nghĩa đen là “nữ hầu tước”, toát lên vẻ đài các, sang trọng và chút kiêu kỳ thượng lưu.",
+     "points": [
+      [
+       "Sừng cừu",
+       "Cao quý nhưng thiên về khoái lạc, hưởng thụ."
+      ],
+      [
+       "2 con rắn",
+       "Trên vương miện — gợi nhà tiên tri mù Tiresias thành Thebes."
+      ],
+      [
+       "Quả táo đỏ",
+       "Thiên về cảm xúc — trái cấm của Eva."
+      ]
+     ],
+     "photo": "real:minh anh.jfif"
+    }
+   ],
+   "note": "Hải và Minh Anh — hai người bạn chơi cùng nhau từ mẫu giáo: 20 năm tri kỷ."
+  },
+  {
+   "type": "alice",
+   "ch": "1",
+   "kicker": "Hình ảnh trong Alice · Chương 1",
+   "title": "Bữa tiệc trà điên của Thợ Mũ",
+   "imgs": [
+    [
+     "alice:tea_party.png",
+     "A Mad Tea-Party — Alice ở Xứ Sở Thần Kỳ"
+    ]
+   ],
+   "rows": [
+    [
+     "Trong Alice",
+     "Thợ Mũ Điên, Thỏ Tháng Ba và chú chuột sóc ngồi uống trà mãi không thôi: đồng hồ của Thợ Mũ dừng ở sáu giờ, nên lúc nào cũng là giờ uống trà."
+    ],
+    [
+     "Trong truyện",
+     [
+      "Henri đội chiếc mũ chóp cao vinh danh Thợ Mũ Điên; đôi quý tộc kéo Modir vào bữa tiệc trà bất tận.",
+      "Modir để lại chiếc đồng hồ của cha: “Hôm nay là lần đầu tiên sau rất nhiều năm tôi quên mất thời gian. Nó nên ở lại nơi đã giúp tôi làm được điều đó.”"
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "gallery",
+   "ch": "1",
+   "cols": 4,
+   "kicker": "Biểu tượng · Chương 1",
+   "title": "Bữa tiệc trà dưới vòm lá vàng",
+   "items": [
+    {
+     "img": "src:p08_x119.png",
+     "h": "Bối cảnh tiệc trà",
+     "t": "Phô diễn lễ nghi khắt khe — vỏ bọc cho đấu trí, chính trị, tin đồn. Mùa xuân; trong tán cây vẫn có con quạ."
+    },
+    {
+     "img": "docs/img/page/x341-5056ce-1859.webp",
+     "h": "Quý tộc mời thằng lùn",
+     "t": "Xoá bỏ khoảng cách, nghi thức — dù hình hài kinh dị vẫn được mời dự tiệc."
+    },
+    {
+     "img": "docs/img/page/x391-1cc063-1673.webp",
+     "h": "Cây táo của Idun",
+     "t": "Những gốc táo chưa từng ngừng đơm hoa kết trái — táo thần giúp chư thần không bao giờ già đi."
+    },
+    {
+     "img": "docs/img/page/x336-031ea2-1026.webp#trim",
+     "h": "Giỏ táo của Idun",
+     "t": "Sức khoẻ và bình an · tái sinh và tươi mới · trân trọng và sung túc."
+    },
+    {
+     "img": "src:p07_x114.png",
+     "h": "Hộp nhạc",
+     "t": "Sự tĩnh lặng, bình yên cho tâm hồn, giúp hàn gắn vết thương lòng."
+    },
+    {
+     "img": "src:p07_x115.png",
+     "h": "Đồng hồ",
+     "t": "Cầu nối quá khứ và hiện tại; lời nhắc về thời gian."
+    },
+    {
+     "img": "src:p08_x120.png",
+     "h": "Phong cách Rococo",
+     "t": "Khu vườn Pháp rực rỡ, gợi tranh Fragonard."
+    },
+    {
+     "img": "src:p08_x119.png#b740,40,902,300",
+     "fit": "contain",
+     "h": "Inuyasha",
+     "t": "Bức tượng chú chó quàng khăn đỏ — bộ phim tuổi thơ cả ba cùng xem."
+    }
+   ]
+  },
+  {
+   "type": "feature",
+   "ch": "1",
+   "side": "left",
+   "kicker": "Thần thoại · Chương 1",
+   "title": "Con thuyền gấp Skíðblaðnir",
+   "img": "src:p10_x137.png",
+   "text": [
+    "Lúc chia tay, Henri lấy ra một mảnh giấy gấp nhỏ bằng lòng bàn tay, mở từng nếp đặt xuống dòng suối — một con thuyền gỗ thanh thoát hiện ra: “Con thuyền này luôn biết gió đang thổi về đâu, và luôn đưa những vị khách của chúng ta tới đúng nơi họ cần đến.”"
+   ],
+   "points": [
+    [
+     "Chủ sở hữu",
+     "Thần Freyr — vị thần của sự thịnh vượng và sinh sôi nảy nở."
+    ],
+    [
+     "Chế tác",
+     "Do các người lùn tạo ra."
+    ],
+    [
+     "Đặc điểm",
+     "Gấp gọn như một mảnh vải để bỏ túi, mở ra đủ chở toàn bộ chư thần cùng vũ khí, quân nhu; luôn có gió thuận, đi được cả trên biển lẫn trên cạn."
+    ]
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "1",
+   "bg": "docs/img/page/x384-919a0b-1943.webp",
+   "dim": 0.66,
+   "bg_pos": "right center",
+   "kicker": "Ý nghĩa chương · Chương 1",
+   "title": "Không ai cần hoàn hảo mới được ngồi vào bàn trà",
+   "text": [
+    "Không ai hỏi về những vết nấm. Marquise chỉ mỉm cười: “Không ai cần hoàn hảo mới được ngồi vào bàn trà.” Henri rót thêm trà: “Vì nếu cứ mải chạy theo ngày mai… thì sẽ chẳng bao giờ biết hôm nay đẹp đến thế nào.”",
+    "Lần đầu tiên sau rất nhiều năm, khoé môi Modir không còn nặng trĩu. Cậu nhận chiếc hộp nhạc — “niềm vui đẹp nhất là khi được mang theo trên những chuyến đi” — và để lại chiếc đồng hồ, kỷ vật duy nhất của cha. Ở nơi ấy vẫn luôn có một chiếc bàn trà, và một chiếc ghế trống chờ những vị khách lạc đường."
+   ],
+   "lesson": "Niềm vui thuần khiết của tình bạn",
+   "quote": "“Có những cuộc gặp gỡ không sinh ra để thay đổi số phận của một con người. Chúng chỉ lặng lẽ đặt vào trái tim người ấy một ngọn lửa nhỏ, đủ để soi sáng thêm một đoạn đường.”"
+  },
+  {
+   "type": "divider",
+   "ch": "2",
+   "label": "Chương 2",
+   "bg": "docs/img/page/x436-d46920-1738.webp",
+   "dim": 0.52,
+   "tapestry": "docs/img/page/x408-5e0241-1452.webp",
+   "title": "Thung Lũng Vọng Âm",
+   "title_en": "The Valley of Echoes",
+   "realm": "Muspelheim — cõi Lửa",
+   "summary": "Hai hiệp sĩ sinh đôi mải đánh nhau giữa rừng thông, không thấy mối nguy đang lượn trên đầu."
+  },
+  {
+   "type": "feature",
+   "ch": "2",
+   "kicker": "Cõi giới ẩn · Chương 2",
+   "title": "Muspelheim — cõi Lửa",
+   "img": "docs/img/page/x534-7797da-1773.webp",
+   "text": [
+    "Thế giới của lửa và dung nham ở cực nam vũ trụ, do khổng lồ lửa Surtr cai trị."
+   ],
+   "points": [
+    [
+     "Thần thoại",
+     "Surtr cầm thanh gươm lửa (Lævateinn) chói lòa hơn cả mặt trời; vợ là nữ khổng lồ Sinmara. Ông đứng đầu “con của Muspelheim”, đối lập với khổng lồ băng giá và chư thần Aesir."
+    ],
+    [
+     "Trong truyện",
+     "Giờ chỉ còn cánh đồng kiếm của trận chiến cổ, thánh kiếm vẫn rực lửa. Tông đỏ của lửa, mùa hè. Trường phái Baroque."
+    ],
+    [
+     "Loài cây",
+     "Cây thông — rừng thông đen nước Đức."
+    ]
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "2",
+   "kicker": "Hình ảnh nhân vật · Chương 2",
+   "title": "Hai hiệp sĩ nấm sinh đôi",
+   "chars": [
+    {
+     "img": "tt:luthar#trim",
+     "real": "Lâm",
+     "name": "Luthar",
+     "pron": "Lu-tha",
+     "role": "Hiệp sĩ cưỡi kỳ lân",
+     "nm": "Đức · chữ L · “Chiến binh” — cùng gốc Luth- với người anh em; Luthar là thanh kiếm nơi chiến trường (hari).",
+     "points": [
+      [
+       "Đế chế La Mã Thần thánh",
+       "Tiền thân nước Đức: hàng trăm tiểu quốc đánh nhau, cùng bản sắc nhưng không đoàn kết. Tri ân việc Lâm đi du học Đức về."
+      ]
+     ],
+     "photo": "real:lâm.jfif"
+    },
+    {
+     "img": "tt:luthard#trim",
+     "real": "Lân",
+     "name": "Luthard",
+     "pron": "Lu-thát",
+     "role": "Hiệp sĩ cưỡi sư tử",
+     "nm": "Đức · chữ L · “Dũng cảm” — cùng gốc Luth-; Luthard là trái tim kiên cường (hard).",
+     "points": [
+      [
+       "Giáp hiệp sĩ",
+       "Hiệp sĩ của can đảm, dám làm điều mạnh mẽ vượt khỏi khuôn khổ — tính nam mạnh và sự tự tin."
+      ]
+     ],
+     "photo": "real:lân.jpg"
+    }
+   ],
+   "note": "Hai người bạn tình cờ tên Lân và Lâm, chơi rất thân với nhau — nên được tạo hình giống hệt nhau. Cả hai là những người “dẫn anh vào đời”.",
+   "pic_h": 350
+  },
+  {
+   "type": "alice",
+   "ch": "2",
+   "kicker": "Hình ảnh trong Alice · Chương 2",
+   "title": "Tweedledum & Tweedledee",
+   "imgs": [
+    [
+     "alice:tweedle.jpg",
+     "Tweedledum và Tweedledee — Alice ở xứ sở trong gương"
+    ]
+   ],
+   "rows": [
+    [
+     "Trong Alice",
+     "Hai anh em béo giống hệt nhau, hẹn đánh nhau một trận chỉ vì chiếc lục lạc đồ chơi bị làm hỏng — rồi bỏ chạy tán loạn khi một con quạ khổng lồ, đen như thùng hắc ín, sà xuống."
+    ],
+    [
+     "Trong truyện",
+     [
+      "Luthar và Luthard mải đánh nhau không biết ai thắng, không để ý bóng chim săn mồi khổng lồ lượn trên đầu.",
+      "Modir hét lên cảnh báo — và rèn tặng chiếc kèn Carnyx để hai anh em luôn báo cho nhau khi có nguy hiểm."
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "gallery",
+   "ch": "2",
+   "cols": 3,
+   "kicker": "Biểu tượng · Chương 2",
+   "title": "Rừng thông, đại bàng và tiếng kèn",
+   "items": [
+    {
+     "img": "src:p12_x152.png",
+     "h": "Bối cảnh chiến đấu",
+     "t": "Rừng thông đen nước Đức, tôn vinh thần thoại — nhưng cũng là sự lạc lối: họ đánh nhau mà không tỉnh táo. Trong tán cây vẫn có con quạ."
+    },
+    {
+     "img": "src:p13_x158.png",
+     "h": "Đại bàng trên Yggdrasil",
+     "t": "Đậu ở cành cao nhất của cây thế giới — mỗi lần vỗ cánh tạo ra những cơn gió trên trần gian."
+    },
+    {
+     "img": "src:p11_x147.png",
+     "h": "Đại bàng hai đầu",
+     "t": "Biểu tượng Đế chế La Mã Thần thánh."
+    },
+    {
+     "img": "docs/img/c2/x628-b081ee-900.webp",
+     "h": "Kèn Carnyx (Tintignac)",
+     "t": "Để họ cảnh báo nhau nguy hiểm — không ai phải chạy đến một mình."
+    },
+    {
+     "img": "src:p12_x154.png",
+     "h": "Dao găm",
+     "t": "Sự mạnh mẽ của hành động. Món quà sẽ cứu Modir ở hồi kết."
+    }
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "2",
+   "bg": "docs/img/page/x666-eb2b5f-1765.webp",
+   "dim": 0.62,
+   "bg_pos": "right center",
+   "kicker": "Ý nghĩa chương · Chương 2",
+   "title": "Cùng mang nấm, mỗi người một cách",
+   "text": [
+    "Cả ba cùng mang nấm, cùng chán nản, nhưng mỗi người một cách giải toả. Họ không chữa được ngay, nhưng anh cảm nhận được sự đồng cảm: có những người cũng mang vấn đề giống mình mà vẫn luôn tự tin.",
+    "Tri ân Lâm và Lân — những người bạn cá tính mạnh, dám làm những việc vượt qua ranh giới. Ở bên hai đứa vừa vui, vừa học được nhiều về sự mạnh mẽ, những bài học của con trai. Tình bạn từ cấp 2."
+   ],
+   "lesson": "Sự nam tính, tính mạnh mẽ",
+   "quote": "“Đôi khi, chiến thắng vĩ đại nhất không phải là vượt qua người đứng cạnh mình, mà là vẫn còn có người đứng cạnh mình sau mọi cuộc chiến.”"
+  },
+  {
+   "type": "divider",
+   "ch": "3",
+   "label": "Chương 3",
+   "bg": "docs/img/page/x753-6403e2-1626.webp",
+   "dim": 0.5,
+   "tapestry": "docs/img/page/x724-a1d4a9-1452.webp",
+   "title": "Khoảng Trời Dưới Sâu",
+   "title_en": "A Patch of Sky Below",
+   "realm": "Svartalfheim — cõi Tiên đen",
+   "summary": "Cú rơi xuống hang thỏ dẫn Modir vào thư viện ngầm của cô học giả tai thỏ."
+  },
+  {
+   "type": "feature",
+   "ch": "3",
+   "kicker": "Cõi giới ẩn · Chương 3",
+   "title": "Svartalfheim — cõi Tiên đen",
+   "img": "src:p16_x183.png",
+   "text": [
+    "Nidavellir / Svartalfheim — nơi ở của tộc Tiên đen và người lùn, những thợ rèn của chư thần."
+   ],
+   "points": [
+    [
+     "Trong truyện",
+     "Giờ là một thư viện khổng lồ dưới lòng đất; chỉ còn con rồng Níðhöggr nằm gặm rễ cây — hơi thở của nó thắp sáng cả thư viện."
+    ],
+    [
+     "Níðhöggr",
+     "Rồng gặm rễ Yggdrasil, sống ở vùng bóng tối, trừng phạt kẻ phạm tội nặng — biểu tượng của huỷ diệt và chu kỳ diệt vong – tái sinh."
+    ],
+    [
+     "Loài cây",
+     "Cây bách và đồi nho nước Ý trên mặt đất; bên dưới là rễ cây thế giới."
+    ]
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "3",
+   "kicker": "Hình ảnh nhân vật · Chương 3",
+   "title": "Livia — cô thỏ học giả",
+   "chars": [
+    {
+     "img": "tt:livia#trim",
+     "real": "Ly — “Ly thỏ bông”",
+     "name": "Livia",
+     "pron": "Li-vi-a",
+     "role": "Thỏ trắng học giả",
+     "nm": "Ý · chữ L · “Triết gia” — bắt nguồn từ gia tộc học giả La Mã cổ đại, mang sắc thái điềm tĩnh, uyên bác và sâu sắc.",
+     "points": [
+      [
+       "Hình ảnh nhân vật",
+       "Tri ân Thỏ Trắng trong Alice — và tình cờ Ly ngày xưa có biệt danh “Ly thỏ bông”. Ly giỏi lắm: thạc sĩ hoá học bên Ý."
+      ],
+      [
+       "Thỏ bông",
+       "Sự nhanh nhẹn — nhưng cũng đề phòng, “nhát như thỏ đế”."
+      ],
+      [
+       "Bối cảnh Ý",
+       "Nữ học giả xưa rất hiếm, phải giấu tri thức vì sợ bị coi là phù thuỷ — tôn vinh tri thức và tính nữ mạnh mẽ."
+      ],
+      [
+       "Tôn vinh Galileo",
+       "Thư viện dưới hầm và chiếc kính viễn vọng là lời tôn vinh Galileo — nhà thiên văn từng bị giam giữ vì tri thức, người dám nhìn lên bầu trời."
+      ],
+      [
+       "Tấm bản đồ",
+       "Tri thức dẫn lối, ca ngợi trí thông minh."
+      ]
+     ],
+     "photo": "real:ly.jpg"
+    }
+   ]
+  },
+  {
+   "type": "alice",
+   "ch": "3",
+   "kicker": "Hình ảnh trong Alice · Chương 3",
+   "title": "Thỏ Trắng và hang thỏ",
+   "imgs": [
+    [
+     "alice:rabbit2.png",
+     "Thỏ Trắng — Alice ở Xứ Sở Thần Kỳ"
+    ]
+   ],
+   "rows": [
+    [
+     "Trong Alice",
+     "Thỏ Trắng mặc gi-lê, rút chiếc đồng hồ quả quýt, hốt hoảng “Muộn mất rồi!” rồi lao xuống hang thỏ — Alice đuổi theo và rơi vào Xứ Sở Thần Kỳ."
+    ],
+    [
+     "Trong truyện",
+     [
+      "Modir sụp xuống hang thỏ, rơi thẳng vào thư viện ngầm của Livia.",
+      "Đôi tai thỏ, chiếc váy xanh của Livia là lời tri ân bộ truyện Alice."
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "gallery",
+   "ch": "3",
+   "cols": 3,
+   "kicker": "Biểu tượng · Chương 3",
+   "title": "Thư viện dưới sâu và tấm bản đồ",
+   "items": [
+    {
+     "img": "src:p17_x196.png",
+     "h": "Thư viện dưới sâu",
+     "t": "Tri thức ẩn giấu; người đi xa vì sự nghiệp nhưng cũng thu mình."
+    },
+    {
+     "img": "src:p17_x197.png",
+     "h": "Thiên văn dưới hầm",
+     "t": "Bị giữ trong hầm — tri ân nhà thiên văn Galileo."
+    },
+    {
+     "img": "docs/img/page/x859-680cb7-1456.webp",
+     "h": "Tấm bản đồ",
+     "t": "Biến cuộc du hành vô định thành có mục tiêu: tìm sang các lãnh chúa bọ."
+    },
+    {
+     "img": "src:p15_x177.png",
+     "h": "Florence",
+     "t": "Ngọn lửa Florence — nước Ý của những học giả."
+    },
+    {
+     "img": "src:p16_x182.png",
+     "h": "Ratatoskr",
+     "t": "Chú sóc “răng khoan” chạy lên xuống cây thế giới."
+    },
+    {
+     "img": "docs/img/page/x811-31826b-1796.webp",
+     "h": "Níðhöggr",
+     "t": "Con rồng ngủ say gặm nhấm những tầng rễ cây bên dưới thư viện."
+    }
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "3",
+   "bg": "docs/img/page/x866-7c826c-1449.webp",
+   "dim": 0.66,
+   "bg_pos": "right center",
+   "kicker": "Ý nghĩa chương · Chương 3",
+   "title": "Ai cũng cần sự dẫn lối của tri thức",
+   "text": [
+    "Dù ban đầu có đánh giá, nhưng lòng thương cảm khiến hai người xích lại hơn. Ai cũng có vấn đề; dù tri thức thế nào cũng luôn cần sự dẫn lối của tri thức.",
+    "Ly là người bạn duy nhất thời cấp 3 còn thân — thông minh đúng kiểu tri thức, chơi rất tình cảm. Chương này vinh danh trí thông minh, biến cuộc du hành lạc lối thành có mục tiêu."
+   ],
+   "lesson": "Tri thức dẫn lối",
+   "quote": "“Tri thức giúp ta am hiểu thế giới. Nhưng trải nghiệm mới giúp ta thấu hiểu chính mình.”"
+  },
+  {
+   "type": "divider",
+   "ch": "4",
+   "label": "Chương 4",
+   "bg": "docs/img/page/x919-52bf19-1727.webp",
+   "dim": 0.5,
+   "tapestry": "docs/img/page/x886-041382-1452.webp",
+   "title": "Trưa Hè Thong Dong",
+   "title_en": "A Leisurely Summer Noon",
+   "realm": "Jötunheim — cõi Người khổng lồ",
+   "summary": "Một trưa hè dưới gốc sồi bên hồ, nơi nàng nhân sư dạy Modir cách chờ đợi."
+  },
+  {
+   "type": "feature",
+   "ch": "4",
+   "kicker": "Cõi giới ẩn · Chương 4",
+   "title": "Jötunheim — cõi Người khổng lồ",
+   "img": "src:p19_x211.png",
+   "text": [
+    "Nơi ở của tộc người khổng lồ (Jötunn) — giờ là vùng đất bỏ hoang, chỉ còn những xương sọ khổng lồ."
+   ],
+   "points": [
+    [
+     "Giếng Mímir",
+     "Hồ nhân sư canh giữ chính là Mímisbrunnr — nguồn nước thiêng chứa sự thông thái. Mímir uống nước từ giếng mỗi ngày, rồi bị chặt đầu, giờ chỉ còn hộp sọ."
+    ],
+    [
+     "Xương khổng lồ",
+     "Dấu tích còn sót lại của cõi Jötunheim."
+    ],
+    [
+     "Loài cây",
+     "Cây sồi già và cây liễu bên hồ."
+    ],
+    [
+     "Mùa",
+     "Giấc mơ trưa mùa hè."
+    ]
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "4",
+   "kicker": "Hình ảnh nhân vật · Chương 4",
+   "title": "Nhân sư lười và chú mèo vàng",
+   "chars": [
+    {
+     "img": "tt:thalia#trim",
+     "real": "Tít & mèo Ruốc",
+     "name": "Thalia & Rhu",
+     "pron": "Tha-li-a",
+     "role": "Nhân sư và mèo vàng",
+     "nm": "Hy Lạp · chữ T · “Hưởng thụ” — Nàng Thơ trong thần thoại Hy Lạp cai quản sự phồn vinh, niềm vui sống và những bữa tiệc hưởng lạc.",
+     "points": [
+      [
+       "Hình ảnh nhân vật",
+       "Cảm hứng từ mèo Cheshire — Tít và Ruốc đều thích mèo. Tít là nhân sư của tri thức nhưng thích ngủ; Ruốc cũng lười, hay ngủ."
+      ],
+      [
+       "Nhân sư Hy Lạp",
+       "Quái vật đầu người, mình sư tử, có cánh, canh giữ thành Thebes và đố câu đố cho kẻ qua đường — biểu tượng của trí tuệ và bí ẩn. Một nhân sư lười thể hiện sự tận hưởng."
+      ],
+      [
+       "Con mèo",
+       "Sự nhanh nhẹn, nhưng cũng là sự thoải mái."
+      ],
+      [
+       "Thời khắc chiều về",
+       "Thalia dạy Modir đọc dấu hiệu của khu rừng: đàn ong bay về tổ, những bông hoa khép miệng thôi hát, lá bắt đầu đọng sương — chiều đã về, cánh cửa mới mở."
+      ]
+     ],
+     "photo": [
+      [
+       "real:tít.jpg",
+       "Tít"
+      ],
+      [
+       "real:ruốc.jfif",
+       "mèo Ruốc"
+      ]
+     ],
+     "photo_row": true
+    }
+   ],
+   "pic_box": {
+    "r": [
+     660,
+     480
+    ],
+    "p": [
+     660,
+     170
+    ]
+   }
+  },
+  {
+   "type": "alice",
+   "ch": "4",
+   "kicker": "Hình ảnh trong Alice · Chương 4",
+   "title": "Mèo Cheshire",
+   "imgs": [
+    [
+     "alice:cheshire.png",
+     "Mèo Cheshire — Alice ở Xứ Sở Thần Kỳ"
+    ]
+   ],
+   "rows": [
+    [
+     "Trong Alice",
+     "Con mèo nằm vắt vẻo trên cành cây, cười ngoác miệng, biến mất dần chỉ còn lại nụ cười — kẻ ung dung nhất Xứ Sở Thần Kỳ."
+    ],
+    [
+     "Trong truyện",
+     [
+      "Thalia và chú mèo Rhu nằm ườn phơi nắng dưới gốc sồi, ung dung đong đưa chiếc đuôi, mặc cho Modir cuống cuồng chạy đua với thời gian."
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "gallery",
+   "ch": "4",
+   "cols": 3,
+   "kicker": "Biểu tượng · Chương 4",
+   "title": "Ba dấu hiệu của buổi chiều",
+   "lead": "Modir cố khép từng bông hoa, trèo lên tổ ong… chỉ đổi lại khuôn mặt sưng vù. Khu rừng có nhịp riêng của nó:",
+   "items": [
+    {
+     "img": "docs/img/c4/x1049-68c723-900.webp",
+     "h": "Ong về tổ",
+     "t": "Từng đoàn ong vàng óng lặng lẽ bay về tổ dưới tán sồi — “bầy ong luôn biết khi nào nên nghỉ”."
+    },
+    {
+     "img": "docs/img/page/x996-447178-1453.webp",
+     "h": "Hoa khép miệng",
+     "t": "Những đoá hoa ven hồ khép cánh, tiếng hát lắng dần."
+    },
+    {
+     "img": "src:p18_x204.png",
+     "h": "Lá đọng sương",
+     "t": "Giọt sương đầu tiên kết lại, phiến lá ánh sắc bạc như bụi sao."
+    },
+    {
+     "img": "docs/img/page/x1096-29db88-2400.webp",
+     "h": "Cánh cửa lúc hoàng hôn",
+     "t": "Mặt trời chạm chân trời, cung điện phương Đông hiện ra dưới mặt hồ."
+    },
+    {
+     "img": "src:p20_x215.png",
+     "h": "Con mèo của thần Thor",
+     "t": "Thor chỉ nhấc nổi một chân con mèo — thực chất là ảo ảnh của rắn Jörmungandr."
+    },
+    {
+     "img": "docs/img/page/x908-46f6e1-1451.webp",
+     "h": "Giấc mơ trưa hè",
+     "t": "Nắng lim dim qua tán lá; con quạ vẫn trong tán cây."
+    }
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "4",
+   "bg": "docs/img/page/x1085-a288df-1665.webp",
+   "dim": 0.62,
+   "bg_pos": "right center",
+   "kicker": "Ý nghĩa chương · Chương 4",
+   "title": "Gia đình là nơi bình an nhất",
+   "text": [
+    "Giấc ngủ, sự nghỉ ngơi là một liều thuốc quan trọng — sự bình an của các thành viên trong gia đình. Dù mình cố gắng thế nào, gia đình luôn là nơi bình an nhất.",
+    "Tít là đứa thông minh, nhanh nhẹn — nhưng em bé này với anh thì thích lười để được chiều chuộng."
+   ],
+   "lesson": "Sự nghỉ ngơi, và biết chờ đợi",
+   "quote": "“Thời gian không chờ đợi bất kỳ ai. Nhưng nó luôn dành phần thưởng cho những ai biết chờ đợi.”"
+  },
+  {
+   "type": "divider",
+   "ch": "5",
+   "label": "Chương 5",
+   "bg": "docs/img/page/x1174-23913e-1451.webp",
+   "dim": 0.52,
+   "tapestry": "docs/img/page/x1129-4f15e3-1452.webp",
+   "title": "Vòm Trời Khói Trắng",
+   "title_en": "The White Veil Above",
+   "realm": "Asgard — cõi của chư thần Aesir",
+   "summary": "Vương quốc Khói Trắng giữa rừng nấm khổng lồ — nơi mọi khác biệt đều được chào đón."
+  },
+  {
+   "type": "feature",
+   "ch": "5",
+   "kicker": "Cõi giới ẩn · Chương 5",
+   "title": "Asgard — cõi của chư thần",
+   "img": "docs/img/page/x1432-172208-1451.webp",
+   "text": [
+    "Nơi ở của chư thần Aesir do Odin đứng đầu, có điện Valhalla."
+   ],
+   "points": [
+    [
+     "Bức tường Asgard",
+     "Thành trì bao quanh Asgard, xây kiên cố để ngăn người khổng lồ (Jötunn) và các thế lực thù địch."
+    ],
+    [
+     "Trong truyện",
+     "Giờ là Vương quốc Khói Trắng của các Lãnh chúa Bọ — cung điện Ottoman giữa sa mạc. Những cây nấm đầu tiên do một lữ khách áo choàng đen để lại…"
+    ],
+    [
+     "Loài cây",
+     "Cây sồi khổng lồ giữa quảng trường, rừng nấm khổng lồ và cánh đồng hoa tulip."
+    ],
+    [
+     "Mùa",
+     "Mùa thu."
+    ]
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "5",
+   "kicker": "Hình ảnh nhân vật · Chương 5",
+   "title": "3 sếp lớn & 3 nhân viên",
+   "chars": [
+    {
+     "img": "tt:osman#trim",
+     "real": "anh Linh",
+     "name": "Osman",
+     "role": "Bọ ngựa · Leader",
+     "nm": "Ottoman · chữ L · “Minh quân” — thủ lĩnh người Thổ, vị vua sáng lập nhà Ottoman; đế quốc mang tên ông là cường quốc suốt sáu thế kỷ.",
+     "t": "Gầy nhưng giỏi võ, thông minh, nhanh nhẹn — nguy hiểm nhất thế giới côn trùng.",
+     "photo": "real:linh mạc.jfif"
+    },
+    {
+     "img": "tt:bo-hung#trim",
+     "real": "anh Tùng",
+     "name": "Bọ Hung",
+     "role": "Sếp lớn",
+     "t": "Tích luỹ vàng bạc — người làm kinh doanh.",
+     "photo": "real:tùng.jfif"
+    },
+    {
+     "img": "tt:buom-dem#trim",
+     "real": "thầy Nhã",
+     "name": "Bướm Đêm",
+     "role": "Sếp lớn",
+     "t": "Học giả — màu của người Do Thái tri thức.",
+     "photo": "real:nhã.jpg"
+    },
+    {
+     "img": "tt:chuon-chuon#trim",
+     "real": "Đức",
+     "name": "Chuồn Chuồn",
+     "role": "Nhân viên",
+     "t": "Gầy, gầy, gầy — chơi thể thao, nhanh nhẹn.",
+     "photo": "real:đức.jpg"
+    },
+    {
+     "img": "tt:osric#trim",
+     "real": "Dương",
+     "name": "Mối · Osric",
+     "role": "Nhân viên",
+     "t": "Editor — cắt ghép, đục khoét video.",
+     "photo": "real:dương.jpg"
+    },
+    {
+     "img": "src:p22_x236.png#trim",
+     "real": "Lân",
+     "name": "Cánh Cam",
+     "role": "Nhân viên",
+     "t": "Cũng DJ — chơi nhạc.",
+     "photo": "real:lân cánh cam.jpg"
+    }
+   ]
+  },
+  {
+   "type": "alice",
+   "ch": "5",
+   "kicker": "Hình ảnh trong Alice · Chương 5",
+   "title": "Con Sâu hút shisha trên cây nấm",
+   "imgs": [
+    [
+     "alice:caterpillar.jpg",
+     "Lời khuyên của Sâu Bướm — Alice ở Xứ Sở Thần Kỳ"
+    ]
+   ],
+   "rows": [
+    [
+     "Trong Alice",
+     "Con Sâu Bướm ngồi trên đỉnh cây nấm, thong thả rít tẩu shisha và hỏi Alice: “Cô là ai?” — rồi chỉ cho cô cách ăn nấm để lớn lên hay thu nhỏ lại."
+    ],
+    [
+     "Trong truyện",
+     [
+      "Các Lãnh chúa Bọ sống giữa rừng nấm khổng lồ, nhả làn khói shisha ngào ngạt.",
+      "Họ chỉ cho Modir rằng vết nấm không phải bệnh thông thường — mà mọc lên từ những nỗi buồn sâu thẳm tích tụ trong tâm hồn."
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "gallery",
+   "ch": "5",
+   "cols": 4,
+   "kicker": "Biểu tượng · Chương 5",
+   "title": "Làn khói mờ dưới vòm Ottoman",
+   "items": [
+    {
+     "img": "src:p23_x253.png",
+     "h": "Bồn tắm Ottoman",
+     "t": "Sự xa hoa, tận hưởng — hoàng gia phương Đông."
+    },
+    {
+     "img": "src:p23_x256.png",
+     "h": "Hút shisha",
+     "t": "Làn khói trắng ngào ngạt, thả hồn vào nghệ thuật."
+    },
+    {
+     "img": "docs/img/page/x1392-47fb32-1591.webp",
+     "h": "Cánh đồng hoa tulip",
+     "t": "Hoa tulip bắt nguồn từ Ottoman — cánh đồng rực rỡ của Vương quốc Khói Trắng."
+    },
+    {
+     "img": "src:p23_x255.png",
+     "h": "Cung điện",
+     "t": "Bối cảnh Thổ Nhĩ Kỳ khác hẳn các chương phương Tây."
+    },
+    {
+     "img": "src:p24_x260.png",
+     "h": "Cà phê",
+     "t": "Cà phê cũng bắt nguồn từ Ottoman."
+    },
+    {
+     "img": "src:p26_x271.png",
+     "h": "Bài học giải phẫu",
+     "t": "“The Anatomy Lesson of Dr Nicolaes Tulp” của Rembrandt — tái hiện bằng các lãnh chúa bọ."
+    },
+    {
+     "img": "docs/img/c5/x1557-bf3586-900.webp",
+     "h": "Rừng nấm khổng lồ",
+     "t": "Những cây nấm đầu tiên do một lữ khách áo choàng đen để lại."
+    }
+   ]
+  },
+  {
+   "type": "feature",
+   "ch": "5",
+   "side": "left",
+   "kicker": "Biểu tượng · Chương 5",
+   "title": "Lá cờ hai bàn tay — Fratoz",
+   "img": "docs/img/page/x1571-ffdd88-1451.webp",
+   "text": [
+    "Trên những lá cờ đỏ tung bay khắp Vương quốc Khói Trắng là biểu tượng **hai bàn tay** — logo của **Fratoz**, nơi những người anh em “Bọ” ngoài đời cùng làm nghề.",
+    "Vương quốc Khói Trắng chính là Fratoz: nơi anh được dẫn lối, học được nghề để đi đúng hướng, và nơi mọi khác biệt đều được chấp nhận."
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "5",
+   "bg": "docs/img/page/x1323-38d2e5-1451.webp",
+   "dim": 0.66,
+   "kicker": "Ý nghĩa chương · Chương 5",
+   "title": "Nơi chấp nhận mọi khác biệt",
+   "text": [
+    "Bối cảnh Thổ Nhĩ Kỳ khác biệt hoàn toàn với các bối cảnh phương Tây còn lại — vì môi trường của anh em rất khác: khác từ suy nghĩ, từ cách sống. Nhưng nơi đây chấp nhận bất kỳ sự khác biệt nào; mọi người sống tận hưởng.",
+    "Anh muốn tri ân anh em — biết làm, biết chơi, biết hưởng thụ. Khi họ dẫn lối, anh cũng học được nghề từ họ để đi đúng hướng hơn nữa."
+   ],
+   "lesson": "Thể hiện bản thân trước môi trường khác biệt",
+   "quote": "“Đừng cố gọt giũa bản thân để vừa vặn với khuôn mẫu của người khác. Hãy cứ là chính mình, và thế giới sẽ tự khắc tìm thấy vị trí dành riêng cho ngươi.”"
+  },
+  {
+   "type": "divider",
+   "ch": "6",
+   "label": "Chương 6",
+   "bg": "docs/img/page/x1677-4648a5-1665.webp",
+   "dim": 0.5,
+   "tapestry": "docs/img/page/x1619-f2fb28-1452.webp",
+   "title": "Mùa Đông Ửng Hồng",
+   "title_en": "Winter’s Blush",
+   "realm": "Niflheim — cõi Băng giá & sương mù",
+   "summary": "Hai nữ vương điểu nhân, thung lũng hoa hồng và những giọt máu trên tuyết."
+  },
+  {
+   "type": "feature",
+   "ch": "6",
+   "kicker": "Cõi giới ẩn · Chương 6",
+   "title": "Niflheim — cõi Băng giá",
+   "img": "docs/img/page/x1645-e31dcb-1625.webp",
+   "text": [
+    "Thế giới của băng giá, sương mù và dòng suối Hvergelmir — nguồn của mọi dòng sông."
+   ],
+   "points": [
+    [
+     "Trong truyện",
+     "Phương Bắc lạnh giá: rừng tuyết, núi băng, lâu đài bay giữa mây và thung lũng hoa hồng — nơi Modir từng muốn dừng chân mãi mãi."
+    ],
+    [
+     "Con bò Auðumbla",
+     "Con bò nổi tiếng nhất trong thần thoại Bắc Âu là Auðumbla (còn viết là Audhumla) — một con bò cái nguyên thuỷ khổng lồ xuất hiện ngay từ thuở khai thiên lập địa. Nó liếm những tảng băng mặn và giải thoát Búri, ông nội của Odin."
+    ],
+    [
+     "Trường phái",
+     "Lãng mạn — gợi tranh Caspar David Friedrich."
+    ],
+    [
+     "Loài cây",
+     "Rừng bạch dương phủ tuyết và thung lũng hoa hồng."
+    ],
+    [
+     "Mùa",
+     "Mùa đông."
+    ]
+   ],
+   "inset": [
+    "docs/img/page/x1645-e31dcb-1625.webp#b690,500,990,670",
+    "Auðumbla liếm tảng băng giữa hồ — trong tranh của chương 6."
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "6",
+   "kicker": "Hình ảnh nhân vật · Chương 6",
+   "title": "Nữ hoàng Trắng & Nữ hoàng Đỏ",
+   "chars": [
+    {
+     "img": "tt:halina#trim",
+     "real": "Hương",
+     "name": "Halina",
+     "pron": "Ha-li-na",
+     "role": "Nữ hoàng Trắng · cú tuyết",
+     "nm": "Nga · chữ H · “Mặt trăng” — biến thể Slav/Nga mang nghĩa tĩnh lặng, thanh khiết và dịu dàng như ánh trăng đêm.",
+     "points": [
+      [
+       "Hình mẫu",
+       "Chim Sirin trong thần thoại Nga."
+      ],
+      [
+       "Lông cú tuyết",
+       "Biểu tượng mặt trăng."
+      ]
+     ],
+     "photo": "real:hương.jpg"
+    },
+    {
+     "img": "tt:mira#trim",
+     "real": "My",
+     "name": "Mira",
+     "pron": "Mi-ra",
+     "role": "Nữ hoàng Đỏ · cú nâu",
+     "nm": "Nga · chữ M · “Mặt trời” — ngắn gọn, sáng sủa, mang nghĩa ánh sáng rực rỡ đem lại hoà bình và sinh khí cho thế gian.",
+     "points": [
+      [
+       "Cú nâu",
+       "Biểu tượng mặt trời."
+      ],
+      [
+       "Nhật thực",
+       "Trăng và mặt trời giao thoa — sự mơ hồ của tình cảm."
+      ]
+     ]
+    }
+   ],
+   "note": "Trong thần thoại Nga có hai loài chim: một mang niềm vui, một mang nỗi buồn. Chim họ hàng với quạ — như thể hai nàng cũng là tay sai của Odin.",
+   "pic_box": {
+    "r": [
+     440,
+     280
+    ],
+    "p": [
+     200,
+     280
+    ]
+   }
+  },
+  {
+   "type": "alice",
+   "ch": "6",
+   "kicker": "Hình ảnh trong Alice · Chương 6",
+   "title": "Nữ hoàng Đỏ, Nữ hoàng Trắng và hoa hồng",
+   "imgs": [
+    [
+     "alice:queens.jpg",
+     "Nữ hoàng Đỏ & Nữ hoàng Trắng"
+    ],
+    [
+     "alice:t28.png",
+     "Lính bài sơn hoa hồng"
+    ]
+   ],
+   "rows": [
+    [
+     "Trong Alice",
+     "Hai nữ hoàng ngồi hai bên Alice trong xứ sở trong gương. Ở khu vườn của Nữ hoàng, lính bài vội vã sơn đỏ những bông hồng trắng trồng nhầm."
+    ],
+    [
+     "Trong truyện",
+     [
+      "Halina — Nữ hoàng Trắng, Mira — Nữ hoàng Đỏ.",
+      "Những bông hồng trắng giờ nhuộm đỏ bằng máu của Modir — minh chứng cho sự ép buộc hoàn mỹ."
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "gallery",
+   "ch": "6",
+   "cols": 4,
+   "kicker": "Biểu tượng · Chương 6",
+   "title": "Giọt máu trên tuyết",
+   "items": [
+    {
+     "img": "src:p31_x299.png",
+     "h": "Hoa hồng",
+     "t": "Tình yêu. Hoa hồng trắng giờ thay bằng máu."
+    },
+    {
+     "img": "docs/img/page/x1870-0e9d9c-1625.webp",
+     "h": "Máu trên tuyết",
+     "t": "Cảm xúc sau khi yêu, rồi chia tay. Mùa đông."
+    },
+    {
+     "img": "docs/img/page/x1980-f73c8c-1767.webp",
+     "h": "Hành động bay đi",
+     "t": "Buông tay, để lại những chiếc lông vũ trắng."
+    },
+    {
+     "img": "tt:halina#trim",
+     "h": "Nữ vương Điểu nhân",
+     "t": "Rực rỡ, lộng lẫy, đứng trên cây cao nhìn xuống.",
+     "fit": "contain"
+    },
+    {
+     "img": "src:p28_x285.png",
+     "h": "Romantik",
+     "t": "Modir trong khung hình “Wanderer above the Sea of Fog”."
+    },
+    {
+     "img": "src:p28_x286.png",
+     "h": "Caspar David Friedrich",
+     "t": "“Wanderer above the Sea of Fog” — chủ nghĩa Lãng mạn."
+    },
+    {
+     "img": "src:p29_x290.png",
+     "h": "Lâu đài bay",
+     "t": "Cảm hứng lâu đài bay Laputa."
+    },
+    {
+     "img": "src:p30_x295.png",
+     "h": "Nhà gỗ Dacha",
+     "t": "Những ngôi nhà gỗ nhỏ ở vùng ngoại ô hay nông thôn nước Nga."
+    }
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "6",
+   "bg": "docs/img/page/x1962-a8c8d3-2400.webp",
+   "dim": 0.62,
+   "kicker": "Ý nghĩa chương · Chương 6",
+   "title": "Dù yêu thế nào, không hợp thì nên rời đi",
+   "text": [
+    "Chương của tình yêu — cảm xúc sau khi yêu, rồi chia tay. Mùa đông.",
+    "Lòng tốt của hai nàng là thật, nhưng càng nhổ nấm càng mọc. Modir hiểu: có những nơi ta rời đi không phải vì đã hết yêu quý chúng, và có những điều đẹp đẽ không cần kéo dài đến cuối đời mới xứng đáng được giữ lại."
+   ],
+   "lesson": "Tình yêu — nếu không hợp, dù yêu thế nào cũng nên rời đi",
+   "quote": "“Không phải cuộc chia ly nào cũng mang theo nuối tiếc; có những lần buông tay chỉ để giữ một ký ức mãi vẹn nguyên như thuở ban đầu.”"
+  },
+  {
+   "type": "divider",
+   "ch": "7",
+   "label": "Chương 7",
+   "bg": "docs/img/page/x2229-e2ed6f-1691.webp",
+   "dim": 0.52,
+   "tapestry": "docs/img/page/x1995-d46142-1452.webp",
+   "title": "Khúc Hát Ru Của Đại Dương",
+   "title_en": "The Ocean’s Lullaby",
+   "realm": "Vanaheim — cõi của thần tộc Vanir",
+   "summary": "Rơi xuống biển sâu, Modir được hai chị em tiên cá cứu lên và hát ru giữa vùng biển của những khúc ca."
+  },
+  {
+   "type": "feature",
+   "ch": "7",
+   "kicker": "Cõi giới ẩn · Chương 7",
+   "title": "Vanaheim — cõi của thần tộc Vanir",
+   "img": "src:p35_x322.png",
+   "text": [
+    "Nơi ở của thần tộc Vanir — những bậc thầy về ma thuật và tự nhiên."
+   ],
+   "points": [
+    [
+     "Thần thoại",
+     "Vanir cai quản sự phì nhiêu, mùa màng, hoà bình, của cải, biển cả và pháp thuật tiên tri; thần biển nổi bật nhất là Njord."
+    ],
+    [
+     "Trong truyện",
+     "“Vùng biển của những khúc ca” — sương mù bạc, sứa phát sáng, và hộp sọ mãng xà Jörmungandr nhô lên giữa biển."
+    ],
+    [
+     "Loài cây",
+     "San hô và rong biển."
+    ]
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "7",
+   "kicker": "Hình ảnh nhân vật · Chương 7",
+   "title": "Hai nàng thơ của đại dương",
+   "chars": [
+    {
+     "img": "tt:dagny#trim",
+     "real": "Dung",
+     "name": "Dagny",
+     "pron": "Đác-ni",
+     "role": "Người chị · đuôi xanh",
+     "nm": "Đan Mạch · chữ D · “Thấu hiểu” — ghép từ dagr (ánh sáng ban ngày) và ný (mới): người phụ nữ thấu suốt mọi nỗi niềm mà không cần nói thành lời.",
+     "points": [
+      [
+       "Tiên cá",
+       "Nàng thơ của đại dương — lắng nghe những gì sinh ra từ cảm xúc."
+      ]
+     ],
+     "photo": "real:dung.jpg"
+    },
+    {
+     "img": "tt:thyra#trim",
+     "real": "Tiên",
+     "name": "Thyra",
+     "pron": "Thi-ra",
+     "role": "Người em · đuôi hồng",
+     "nm": "Đan Mạch · chữ T · “Tinh tế” — tên vị vương hậu huyền thoại Đan Mạch, vừa cao quý, tinh tế, vừa có sự sắc bén ngầm.",
+     "points": [
+      [
+       "Viên ngọc sương",
+       "Hơi thở, và một trái tim thứ hai giúp Modir sống dưới lòng biển."
+      ]
+     ],
+     "photo": "real:tiên.jpg"
+    }
+   ],
+   "note": "Hội bạn thân thời cấp 3. Trong bản phác thảo, hai nàng mang tên Unn và Kolga — con gái của nữ thần biển Rán.",
+   "pic_h": 380
+  },
+  {
+   "type": "gallery",
+   "ch": "7",
+   "cols": 3,
+   "kicker": "Biểu tượng · Chương 7",
+   "title": "Biển cả dung chứa mọi sự kỳ dị",
+   "items": [
+    {
+     "img": "src:p32_x305.png",
+     "h": "Tiên cá",
+     "t": "Nàng thơ của đại dương."
+    },
+    {
+     "img": "src:p33_x309.png",
+     "h": "Jörmungandr",
+     "t": "Rắn Midgard quấn quanh đại dương, tự ngậm đuôi mình — trong truyện chỉ còn hộp sọ khổng lồ."
+    },
+    {
+     "img": "src:p34_x315.png",
+     "h": "Lưới của nữ thần Rán",
+     "t": "Dùng để kéo những thuỷ thủ gặp nạn xuống thuỷ cung — mặt khắc nghiệt của biển cả."
+    },
+    {
+     "img": "docs/img/page/x2243-01ad2b-1614.webp",
+     "h": "Giọng hát tiên cá",
+     "t": "Mê hoặc, khiến quên hết muộn phiền."
+    },
+    {
+     "img": "docs/img/page/x2282-465f71-1625.webp",
+     "h": "Lần đầu thổ lộ",
+     "t": "Nấm mọc nhiều thêm — nhưng cậu bớt thấy đau."
+    },
+    {
+     "img": "docs/img/page/x2332-cd9790-1451.webp",
+     "h": "Viên ngọc sương",
+     "t": "Đập nhẹ như một trái tim thứ hai, giúp Modir thở giữa lòng biển sâu."
+    }
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "7",
+   "bg": "docs/img/page/x2311-dd162a-1602.webp",
+   "dim": 0.6,
+   "kicker": "Ý nghĩa chương · Chương 7",
+   "title": "Một khoảng lặng, và một người chịu lắng nghe",
+   "text": [
+    "Người thợ rèn vẫn chưa tìm ra cách chữa lành nỗi buồn của mình. Thế nhưng lần đầu tiên trong đời, cậu đã học được cách mang theo nỗi buồn ấy bên mình mà không cần phải tìm cách che giấu hay đập bỏ nó nữa.",
+    "Bởi lẽ trên thế gian này, vốn có những vết thương không nhất thiết phải được chữa lành; tất cả những gì chúng cần chỉ là một khoảng lặng để được đặt xuống, và một người tri kỷ chịu ngồi lại lắng nghe cho đến tận lời cuối cùng."
+   ],
+   "lesson": "Sự nữ tính, và chữa lành",
+   "quote": "“Chữa lành không phải là xoá sạch mọi vết sẹo đã qua, mà là học cách đặt gánh nặng trong lòng xuống và mỉm cười tiếp tục lên đường.”"
+  },
+  {
+   "type": "divider",
+   "ch": "8",
+   "label": "Chương 8",
+   "bg": "docs/img/page/x2416-2999b9-1455.webp",
+   "dim": 0.5,
+   "tapestry": "docs/img/page/x2347-1981bb-1452.webp",
+   "title": "Sợi Tơ Đáy Vực",
+   "title_en": "The Silk Strand",
+   "realm": "Helheim — cõi Âm giới",
+   "summary": "Dưới vực sâu không ánh sáng, phù thuỷ biển bị trói bằng những sợi lụa mềm."
+  },
+  {
+   "type": "feature",
+   "ch": "8",
+   "kicker": "Cõi giới ẩn · Chương 8",
+   "title": "Helheim — cõi Âm giới",
+   "img": "src:p39_x341.png",
+   "text": [
+    "Vùng đất âm phủ nằm ở tầng sâu nhất, do nữ thần Hel cai quản."
+   ],
+   "points": [
+    [
+     "Nữ thần Hel",
+     "Tiếp nhận linh hồn những người chết vì bệnh tật, tuổi già. Mang vẻ nửa sống nửa chết — một nửa xinh đẹp, một nửa u ám, xanh xao."
+    ],
+    [
+     "Trong truyện",
+     "Vực biển tối không một tia sáng; những gương mặt và bàn tay vươn lên từ đáy. Odin lừa Nheil trấn giữ Hel bằng trái tim bạc và con rắn bạc."
+    ],
+    [
+     "Loài cây",
+     "Không loài cây nào sống nổi — nhánh san hô của Thyra cũng hoá xám."
+    ]
+   ]
+  },
+  {
+   "type": "chars",
+   "ch": "8",
+   "kicker": "Hình ảnh nhân vật · Chương 8",
+   "title": "Nheil — phù thuỷ biển",
+   "chars": [
+    {
+     "img": "tt:nheil-giap#trim",
+     "real": "Nhi — “cô sứa”",
+     "name": "Nheil",
+     "role": "Phù thuỷ biển · bộ giáp chrome",
+     "nm": "Anh · chữ N · “Sâu bên trong” — chơi chữ giữa Nhi và Hell.",
+     "points": [
+      [
+       "Ốc anh vũ",
+       "Tổ tiên của loài thân mềm — biểu tượng tiến hoá, vươn lên, hoàn thiện bản thân. Vỏ cứng cáp, thân mềm mại."
+      ],
+      [
+       "Phù thuỷ biển",
+       "Quyền năng biển cả — EQ cao, nắm bắt cảm xúc."
+      ],
+      [
+       "Dải lụa mềm",
+       "Áp lực vô hình: mềm mại nhưng ngày càng siết chặt."
+      ],
+      [
+       "Ở đáy biển",
+       "Sự cô đơn không ai thấu hiểu, đôi khi hơi tự ti."
+      ]
+     ],
+     "photo": "real:nhi.jfif"
+    },
+    {
+     "img": "src:p37_x332.png",
+     "name": "Cô sứa",
+     "role": "Sau khi giải phóng bản thân",
+     "points": [
+      [
+       "Con sứa",
+       "Mềm mại, thả lỏng — đơn giản nhưng đầy tự tin."
+      ],
+      [
+       "Tóc trà sữa",
+       "Vì em thích màu này, được chưa."
+      ],
+      [
+       "Cảnh báo cạm bẫy",
+       "Bí mật Wonderland hé lộ: căn bệnh do chính bản thân."
+      ],
+      [
+       "Tiếng quạ kêu",
+       "Thần chú của Odin bị phá huỷ."
+      ]
+     ]
+    }
+   ],
+   "pic_h": 320
+  },
+  {
+   "type": "gallery",
+   "ch": "8",
+   "cols": 3,
+   "kicker": "Biểu tượng · Chương 8",
+   "title": "Cảm xúc hoá thành sinh vật chrome",
+   "lead": "Quanh Nheil là những dải màu như hologram bạc chrome. Mỗi lần cảm xúc đổi, cô xuất hiện cùng một âm thanh và một hình chrome:",
+   "items": [
+    {
+     "img": "docs/img/page/x2487-8fa715-1677.webp",
+     "h": "Sứa",
+     "t": "Sự thoải mái."
+    },
+    {
+     "img": "docs/img/page/x2528-fa3c9b-1607.webp",
+     "h": "Cá đuối",
+     "t": "Nỗi buồn."
+    },
+    {
+     "img": "docs/img/page/x2549-bcae2a-1659.webp",
+     "h": "Bạch tuộc",
+     "t": "Khát vọng vươn lên."
+    },
+    {
+     "img": "docs/img/page/x2652-b975bb-1596.webp",
+     "h": "Cá chuồn",
+     "t": "Tự do."
+    },
+    {
+     "img": "docs/img/page/x2563-302594-1668.webp",
+     "h": "Sư tử",
+     "t": "Chấp nhận."
+    },
+    {
+     "img": "docs/img/page/x2749-2a188e-1455.webp",
+     "h": "Hoá thân",
+     "t": "Khi lấy lại tự tin, cô giác ngộ, vọt lên và hoá thân."
+    }
+   ]
+  },
+  {
+   "type": "feature",
+   "ch": "8",
+   "side": "right",
+   "kicker": "Thần thoại · Chương 8",
+   "title": "Gleipnir — sợi lụa trói sói",
+   "img": "docs/img/page/x2645-e8f438-1453.webp",
+   "text": [
+    "Để trói sói khổng lồ Fenrir, chư thần nhờ người lùn — các con trai của Ivaldi — rèn sợi dây Gleipnir. Nó mỏng và mềm như tơ nhện, như dải lụa, nhưng Fenrir không sao bứt đứt.",
+    "Những dải lụa trói Nheil cũng vậy: không làm đau, chỉ siết chặt dần. Giữa chúng là trái tim bằng bạc bị con rắn bạc quấn chặt — chiếc lồng giam khoá linh hồn cô."
+   ],
+   "points": [
+    [
+     "6 thứ phi thực",
+     "Tiếng bước chân mèo · Râu của phụ nữ · Rễ của ngọn núi · Gân của gấu · Hơi thở của cá · Nước bọt của chim"
+    ]
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "8",
+   "bg": "docs/img/page/x2749-2a188e-1455.webp",
+   "dim": 0.62,
+   "bg_pos": "right center",
+   "kicker": "Ý nghĩa chương · Chương 8",
+   "title": "Như những dòng chảy độc lập mà giao thoa",
+   "text": [
+    "Chương này anh muốn tri ân em: hai anh em đều có những sự tự ti, có lo lắng, có nỗi buồn — như những dòng chảy độc lập nhưng vẫn có sự đồng cảm giao thoa. Không cần nói nhiều mà vẫn thấu hiểu.",
+    "Em giúp anh thấy dù thế nào bản thân luôn phải tự tin, luôn phải vươn lên, luôn muốn nắm bắt mục tiêu của mình. Lêu lêu đồ sứa bíu."
+   ],
+   "lesson": "Đồng cảm — ghét sự thương hại, nhưng hiểu được đồng cảm",
+   "quote": "“Những sợi dây trói buộc đáng sợ nhất không làm ta đau đớn, chúng chỉ vỗ về ta tin rằng mọi bước chân đều là tự nguyện, cho đến tận giây phút ta ngước nhìn lên và thấy bàn tay đang giật dây từ phía trên cao.”"
+  },
+  {
+   "type": "divider",
+   "ch": "9",
+   "label": "Chương 9",
+   "bg": "docs/img/page/x3125-d9b81b-1698.webp",
+   "dim": 0.55,
+   "tapestry": "docs/img/page/x2820-c89b14-1452.webp",
+   "title": "Hồi Kết",
+   "title_en": "The End",
+   "realm": "Midgard — trở về Trần gian",
+   "summary": "Trở về rừng tuyết, Modir đối mặt Odin — và tự mình thắp lại ngọn lửa rèn."
+  },
+  {
+   "type": "feature",
+   "ch": "9",
+   "kicker": "Cõi giới ẩn · Chương 9",
+   "title": "Midgard — trở về Trần gian",
+   "img": "docs/img/page/x2914-5cceff-1711.webp",
+   "text": [
+    "Hành trình khép lại đúng nơi nó bắt đầu: cội cây khô giữa rừng tuyết, cách nhà vỏ ốc chưa đầy một trăm bước chân."
+   ],
+   "points": [
+    [
+     "Âm mưu",
+     "Mỗi chương đều thuộc Cửu Giới. Odin muốn thu lại các vùng đất của mình vì đạo thờ thần Bắc Âu đã suy tàn — và chuyến đi của Modir là một phần âm mưu ấy."
+    ],
+    [
+     "Người trong Wonderland",
+     "Tất cả đều đã được Odin đưa vào và đắm chìm trong một sự kiện nào đó."
+    ],
+    [
+     "Loài cây",
+     "Cội cây khô năm xưa; bình minh ló rạng sau những tầng rễ Yggdrasil."
+    ]
+   ]
+  },
+  {
+   "type": "feature",
+   "ch": "9",
+   "side": "left",
+   "kicker": "Giải mã · Chương 9",
+   "title": "Kẻ thù mang gương mặt của chính mình",
+   "img": "docs/img/page/x3167-aa13f7-1643.webp",
+   "text": [
+    "Kẻ tự tròng dây lên cổ là món ăn ngon; nhưng kẻ vùng vẫy hy vọng rồi lại bị đánh gục mới là lễ hiến tế thượng hạng."
+   ],
+   "points": [
+    [
+     "Mặt dưới áo trùm",
+     "Như chính mặt Modir — Odin suy cho cùng chỉ là chiếc bóng của sự yếu đuối bên trong cậu."
+    ],
+    [
+     "Thòng lọng",
+     "Sợi thòng lọng vô hình lạnh lẽo — món hiến tế cho thần giá treo cổ."
+    ],
+    [
+     "Con sói",
+     "Tấm thảm mở chương: “The Wolf You Feed”."
+    ],
+    [
+     "Lửa",
+     "Ngọn lửa thánh thiêng của một linh hồn nghệ sĩ đã đi qua mọi cám dỗ và đau đớn."
+    ]
+   ]
+  },
+  {
+   "type": "gallery",
+   "ch": "9",
+   "cols": 4,
+   "kicker": "Biểu tượng · Chương 9",
+   "title": "Búa rèn, ngọn lửa và bông hoa thép",
+   "items": [
+    {
+     "img": "docs/img/page/x3118-7620ad-1718.webp",
+     "h": "Chiếc búa rèn",
+     "t": "Lần này Modir không nằm im chịu trận — cầm búa phang lại cả thần."
+    },
+    {
+     "img": "docs/img/page/x3132-42041e-1718.webp",
+     "h": "Lửa!",
+     "t": "Ngọn lửa rèn bùng lên từ tuỷ sống, cháy rực qua huyết quản."
+    },
+    {
+     "img": "docs/img/page/x3240-484297-1770.webp",
+     "h": "Bông hoa thép",
+     "t": "Trên chiếc đe ngàn năm lạnh lẽo, một bông hoa thép bung nở, toả sáng rực rỡ và bất diệt."
+    },
+    {
+     "img": "docs/img/page/x113-079042-1456.webp",
+     "h": "Nấm — vết sẹo vinh quang",
+     "t": "Không còn là lời nguyền, mà là vết sẹo chứng minh chú đã khao khát cái đẹp đến tổn thương cả da thịt."
+    },
+    {
+     "img": "docs/img/c1/x364-71d5fd-651.webp",
+     "h": "Hộp nhạc của Marquise",
+     "t": "Giai điệu trong trẻo vang lên giữa tiếng sói hú."
+    },
+    {
+     "img": "docs/img/c2/x634-5df15d-414.webp",
+     "h": "Dao găm của Luthar",
+     "t": "Món quà của bạn bè quay trở lại đúng lúc."
+    },
+    {
+     "img": "docs/img/c9/x3220-681994-900.webp",
+     "h": "Máy mutoscope",
+     "t": "Từ những chiếc bánh răng tầm thường, Modir tạo nên một kiệt tác — chiếc máy kể lại trọn hành trình."
+    }
+   ]
+  },
+  {
+   "type": "meaning",
+   "ch": "9",
+   "bg": "docs/img/page/x3240-484297-1770.webp",
+   "dim": 0.6,
+   "bg_pos": "right center",
+   "kicker": "Ý nghĩa chương · Chương 9",
+   "title": "Vấn đề của mình, chỉ mình mới giải được",
+   "text": [
+    "Câu chuyện là hành trình anh tri ân những người bạn và những mối quan hệ đã đi qua cuộc sống của anh. Có thể họ không giúp mình giải quyết triệt để vấn đề, nhưng mỗi cuộc gặp đều là những bài học giúp mình thay đổi.",
+    "Vấn đề của mình chỉ có thể là của chính mình mà thôi — mình phải tự thay đổi, đừng phụ thuộc bạn bè. Khi xưa không biết làm gì; sau cuộc gặp dám “phang” cả thần, về sau anh dám thay đổi bản thân."
+   ],
+   "lesson": "Tự mình thay đổi",
+   "quote": "“Hạnh phúc không phải là đi tìm một thế giới hoàn hảo để thuộc về, mà là học cách yêu thương chính con người không hoàn hảo của mình.”"
+  },
+  {
+   "type": "lessons",
+   "ch": "x",
+   "label": "Tổng kết",
+   "bg": "docs/img/page/x3211-6fc1dd-1636.webp",
+   "dim": 0.84,
+   "kicker": "Tổng kết",
+   "title": "Mỗi người bạn, một bài học",
+   "items": [
+    {
+     "n": "Chương 1 · Hải & Minh Anh",
+     "h": "Niềm vui",
+     "t": "Chơi với nhau không vì gì cả — 20 năm tri kỷ."
+    },
+    {
+     "n": "Chương 2 · Lâm & Lân",
+     "h": "Nam tính",
+     "t": "Sự mạnh mẽ, dám làm — và cảnh báo nhau."
+    },
+    {
+     "n": "Chương 3 · Ly",
+     "h": "Tri thức",
+     "t": "Tri thức dẫn lối, biến lạc lối thành mục tiêu."
+    },
+    {
+     "n": "Chương 4 · Tít & Ruốc",
+     "h": "Nghỉ ngơi",
+     "t": "Gia đình luôn là nơi bình an nhất."
+    },
+    {
+     "n": "Chương 5 · Anh em Fratoz",
+     "h": "Khác biệt",
+     "t": "Thể hiện bản thân trước môi trường khác biệt."
+    },
+    {
+     "n": "Chương 6 · My & Hương",
+     "h": "Tình yêu",
+     "t": "Không hợp thì dù yêu thế nào cũng nên rời đi."
+    },
+    {
+     "n": "Chương 7 · Dung & Tiên",
+     "h": "Chữa lành",
+     "t": "Một khoảng lặng, và một người chịu lắng nghe."
+    },
+    {
+     "n": "Chương 8 · Nhi",
+     "h": "Đồng cảm",
+     "t": "Không cần nói nhiều mà vẫn thấu hiểu."
+    },
+    {
+     "n": "Chương 9 · Odin",
+     "h": "Tự thay đổi",
+     "t": "Vấn đề của mình chỉ mình mới giải được."
+    },
+    {
+     "n": "Modir",
+     "h": "Tự tin",
+     "t": "Học cách yêu con người không hoàn hảo của mình."
+    }
+   ]
+  },
+  {
+   "type": "thanks",
+   "ch": "x",
+   "label": "Lời cảm ơn",
+   "bg": "docs/img/page/x3229-297700-1455.webp",
+   "dim": 0.66,
+   "kicker": "Lời cảm ơn",
+   "title": "Cảm ơn vì đã bước vào vở kịch này",
+   "text": [
+    "Cảm ơn gia đình — điểm tựa bình yên. Cảm ơn những người bạn đã trở thành nguyên mẫu trên sân khấu ký ức. Và cảm ơn bạn — người đọc — đã đồng hành cùng gã thợ rèn nhỏ bé đến trang cuối cùng."
+   ],
+   "groups": [
+    {
+     "h": "Các thầy cô Arena",
+     "names": [
+      "Thầy Đức — Giám đốc đào tạo",
+      "Thầy Khải",
+      "Thầy Khoa",
+      "Thầy Hưng",
+      "Thầy Lâm Đức",
+      "Thầy Hà",
+      "Thầy Lợi",
+      "Cô Huyền",
+      "Cô Linh"
+     ]
+    },
+    {
+     "h": "Những người bạn trong truyện",
+     "names": [
+      "Hải",
+      "Minh Anh",
+      "Lâm",
+      "Lân",
+      "Ly",
+      "Tít",
+      "anh Linh",
+      "anh Tùng",
+      "thầy Nhã",
+      "Đức",
+      "Dương",
+      "My",
+      "Hương",
+      "Dung",
+      "Tiên",
+      "Nhi",
+      "anh Sơn"
+     ]
+    },
+    {
+     "h": "Bạn bè và người thân",
+     "names": [
+      "Bích",
+      "Thảo",
+      "Quân",
+      "Đại",
+      "và tất cả mọi người"
+     ]
+    }
+   ],
+   "sign": "Hà Nội, 2026 — Duy Minh"
+  }
+ ]
+}

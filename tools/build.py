@@ -74,45 +74,105 @@ def decode_data():
 def decode_html():
     """Trang chủ: mục Giải mã (dẫn tới giai-ma.html)."""
     d = decode_data()
-    n = len(d['items'])
-    meta = f'{n} bài giải mã' if n else 'Đang cập nhật'
+    meta = 'Ẩn ý · biểu tượng · nguyên mẫu'
+    d['lead'] = d['lead'] or 'Ẩn ý, biểu tượng và những con người thật phía sau từng chương của Dwarf in Wonderland.'
     return (f'<section class="decode" id="giai-ma"><div class="sec-head"><h2>Giải mã</h2><span>{meta}</span></div>'
             f'<p class="dc-lead">{html.escape(d["lead"])}</p>'
             f'<a class="btn" href="{u_page("giai-ma")}">Vào mục Giải mã</a></section>')
 
 
-def build_decode():
-    """Trang "Giải mã": các bài giải mã biểu tượng / ẩn ý của truyện (tools/giai_ma.json)."""
-    d = decode_data()
-    if d['items']:
-        arts = []
-        for i, it in enumerate(d['items'], 1):
-            paras = ''.join(f'<p>{html.escape(p.strip())}</p>' for p in re.split(r'\n\s*\n', it.get('text', '')) if p.strip())
-            tag = f'<span class="dc-tag">{html.escape(it["tag"])}</span>' if it.get('tag') else ''
-            arts.append(f'<article class="dc-item" id="gm-{i}"><div class="dc-no">{i:02d}</div><div class="dc-body">{tag}'
-                        f'<h2>{html.escape(it.get("title", ""))}</h2>{paras}</div></article>')
-        content = f'<div class="dc-list">{"".join(arts)}</div>'
-    else:
-        content = (f'<div class="dc-soon"><div class="dc-soon-k">Đang cập nhật</div><p>{html.escape(d["note"])}</p>'
-                   f'<div class="dc-btns"><a class="btn" href="{u_home("#muc-luc")}">Đọc truyện</a>'
-                   f'<a class="btn btn-ghost" href="{u_page("nhan-vat")}">Gặp các nhân vật</a></div></div>')
+GM_DIR = os.path.join(WEB, 'giai_ma_slide')   # bộ slide giải mã (tools/build_giai_ma_slide.py)
+
+
+def u_gm(f=''):
+    return ('/giai-ma-slide/' if TARGET == 'web' else 'giai-ma-slide/') + f
+
+
+def build_decode(chapters=(), info=None, placements=()):
+    """Trang "Giải mã": cây Yggdrasil bằng hạt sáng ở giữa, các chương là những tấm kính bay quanh
+    (tranh bìa chương); bấm một tấm -> các slide giải mã của chương đó (bộ slide giai_ma_slide, chế độ ?ch=K)."""
+    deck = os.path.join(GM_DIR, 'index.html')
+    if not os.path.exists(deck):
+        print('Giải mã: chưa có giai_ma_slide/index.html')
+        return
+    dst = os.path.join(OUT, 'giai-ma-slide')
+    shutil.rmtree(dst, ignore_errors=True)
+    os.makedirs(dst)
+    for f in ('index.html', 'img', 'fonts', 'Giai-ma-Dwarf-in-Wonderland.pdf'):
+        src = os.path.join(GM_DIR, f)
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(dst, f))
+        elif os.path.exists(src):
+            shutil.copy2(src, os.path.join(dst, f))
+    data = json.load(open(os.path.join(GM_DIR, 'noi_dung.json'), encoding='utf8'))
+    themes = data['themes']
+    count = {}
+    for sl in data['slides']:
+        k = str(sl.get('ch', 'x'))
+        count[k] = count.get(k, 0) + 1
+
+    def pick(im):
+        if not im:
+            return ''
+        fs = img_files(im)
+        f = next((x for x in fs if x[1] >= 1000), fs[-1])
+        USED.update(x[0] for x in fs)
+        return u_img(f[0])
+
+    items = []
+    front = [p for p in placements if p.get('chapter') is None and p.get('kind') in ('full', 'inline')]
+    if count.get('x'):
+        items.append({'key': 'x', 'slug': 'tong-quan', 'label': 'Tổng quan', 'title': 'Bức tranh toàn cảnh',
+                      'en': 'The whole picture', 'realm': 'Giải mã · Tổng quan', 'accent': themes['x']['accent'],
+                      'bg': themes['x']['bg'], 'img': pick(front[0] if front else None), 'n': count['x']})
+    for ch in chapters:
+        k = str(ch['n'])
+        if k not in themes or not count.get(k):
+            continue
+        cv = chapter_cover(ch, placements, (info or {}).get(ch['n'], {}).get('hero'))
+        items.append({'key': k, 'slug': f'chuong-{k}', 'label': ch['label'], 'title': ch['title'],
+                      'en': ch.get('title_en', ''), 'realm': themes[k]['name'], 'accent': themes[k]['accent'],
+                      'bg': themes[k]['bg'], 'img': pick(cv), 'n': count[k]})
+    gm = {'deck': u_gm('index.html'), 'pdf': u_gm('Giai-ma-Dwarf-in-Wonderland.pdf'), 'items': items}
     body = f'''
-<header class="bar bar-home-page solid">
+<canvas id="gm-gl" aria-hidden="true"></canvas>
+<header class="bar bar-home-page gm-bar">
   <a class="brand" href="{u_home()}">{html.escape(BOOK['title'])}</a>
   {site_nav()}
 </header>
-<main class="dc-page">
-  <div class="dc-head">
-    <div class="dc-kicker">{html.escape(BOOK['title'])}</div>
-    <h1>Giải mã</h1>
-    <p class="dc-lead">{html.escape(d["lead"])}</p>
+<div class="gm-head">
+  <p class="gm-k">{html.escape(BOOK['title'])} · Giải mã</p>
+  <h1>Giải mã</h1>
+  <p class="gm-lead">Ẩn ý, biểu tượng và những con người thật phía sau từng chương — xoay quanh cây thế giới Yggdrasil.</p>
+</div>
+<div class="gm-pager"><button id="gm-prev" aria-label="Chương trước">&lt;&lt;</button><span id="gm-pager-t">—</span><button id="gm-next" aria-label="Chương sau">&gt;&gt;</button></div>
+<aside class="gm-index">
+  <p class="gm-index-h">Chín cõi của Yggdrasil</p>
+  <ol id="gm-list"></ol>
+  <p class="gm-hint">Kéo · lăn chuột · ← → để xoay · bấm tấm kính để mở giải mã</p>
+  <a class="gm-pdf" href="{gm['pdf']}" download>Tải bản PDF (32 × 22 cm)</a>
+</aside>
+<div class="gm-cap"><span id="gm-cap-k"></span><span id="gm-cap-t"></span></div>
+<section class="gm-view" id="gm-view" hidden>
+  <div class="gm-v-bar">
+    <div class="gm-v-h"><span id="gm-v-k"></span><b id="gm-v-t"></b></div>
+    <div class="gm-v-nav"><button id="gm-v-prev" aria-label="Slide trước">←</button><span id="gm-v-n"></span><button id="gm-v-next" aria-label="Slide sau">→</button></div>
+    <button class="gm-v-x" id="gm-v-x" aria-label="Đóng">Đóng ✕</button>
   </div>
-  {content}
-</main>
+  <iframe id="gm-frame" title="Slide giải mã" src="about:blank"></iframe>
+</section>
+<noscript><p class="gm-nojs">Trang cần JavaScript và WebGL — <a href="{gm['deck']}">xem bộ slide giải mã</a>.</p></noscript>
 '''
-    out = page(f'Giải mã — {BOOK["title"]}', body, 'decode-page', '', '')
+    rel = '' if TARGET == 'web' else './'
+    imports = {'three': rel + u_asset('vendor/three/build/three.module.min.js'),
+               'three/addons/': rel + u_asset('vendor/three/examples/jsm/')}
+    scripts = (f'<script>window.GM={json.dumps(gm, ensure_ascii=False)};</script>'
+               f'<script type="importmap">{json.dumps({"imports": imports})}</script>'
+               f'<script type="module" src="{u_asset("giai-ma.js")}"></script>')
+    head = f'<link rel="stylesheet" href="{u_asset("giai-ma.css")}">'
+    out = page(f'Giải mã — {BOOK["title"]}', body, 'gm-page gm-loading', head, scripts)
     write_page('giai-ma', u_page('giai-ma'), out)
-    print('Giải mã:', len(d['items']), 'bài')
+    print('Giải mã:', len(items), 'tấm kính,', sum(count.values()), 'slide')
 
 
 CHARS_CFG = os.path.join(HERE, 'chars', 'characters.json')
@@ -1137,7 +1197,7 @@ def main():
     trial = build_trial(chapters, placements)
     chars = characters()
     build_characters(chars)
-    build_decode()
+    build_decode(chapters, info, placements)
     build_index(chapters, info, placements, trial, chars)
     if TARGET != 'web':   # chỉ chép những ảnh thật sự dùng
         for f in USED:

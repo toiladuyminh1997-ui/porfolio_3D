@@ -37,7 +37,7 @@ const PIVOT = new THREE.Vector3(0.0464, 0.0857, 0.1029);
 // fade: độ rõ của con lợn (1 = rõ). Mục lục có 2 điểm (đầu + cuối) để con lợn đứng yên một chỗ suốt danh sách.
 const KEYS = [
   { sel: '.hero',  face: true, sx: 0.52, sa: 1.12, x: 1.15, y: 0.0,  z: 1.9,  ry: -2.2,  rx: 0.0,  s: 1.12,  rimL: 0x7a5cff, rimR: 0x2ec5ff, light: 1.0, fade: 1,
-    ph: { x: 0.3, y: -0.5, z: 1.9, s: 0.85 } },     // cận đầu, bên phải  (ph = điện thoại dọc: khoảng trống giữa tiêu đề và đoạn giới thiệu)
+    ph: { x: -0.25, y: -0.5, z: 1.9, s: 0.85 } },     // cận đầu, bên phải  (ph = điện thoại dọc: khoảng trống giữa tiêu đề và đoạn giới thiệu)
   { sel: '.quote', x: -1.85, y: -0.1, z: 0.2,  ry: -3.0,  rx: 0.0,  s: 0.95, rimL: 0x9b6bff, rimR: 0xff7a3c, light: 1.0, fade: 1,
     ph: { x: 0, y: 0.6, z: 0.2, s: 0.85 } },     // toàn thân nhảy, bên trái  (điện thoại: phía trên câu trích dẫn)
   // đọc thử: chữ bên trái, con lợn lùi về bên phải, ánh lửa ấm
