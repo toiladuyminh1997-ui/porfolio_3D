@@ -6,7 +6,7 @@
 
 Thêm chương mới: thêm một dòng vào tools/chapters.json rồi chạy lại build.
 """
-import html, json, os, re, shutil, unicodedata
+import html, json, os, re, shutil, time, unicodedata
 import docx
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +41,13 @@ def u_asset(f):
     return ('/assets/' if TARGET == 'web' else 'assets/') + f
 
 
+ASSET_V = time.strftime('%y%m%d%H%M')   # gắn vào JS/CSS để trình duyệt (nhất là điện thoại) không dùng bản cũ trong bộ nhớ đệm
+
+
+def u_assetv(f):
+    return u_asset(f) + '?v=' + ASSET_V
+
+
 def u_model(f):
     return ('/models/' if TARGET == 'web' else 'models/') + f
 
@@ -55,7 +62,7 @@ def site_nav(home=False):
     a = (lambda x: x) if home else (lambda x: u_home(x))
     return (f'<nav><a href="{a("#muc-luc")}">Mục lục</a><a href="{u_page("doc-thu")}">Đọc thử</a>'
             f'<a href="{u_page("nhan-vat")}">Nhân vật</a><a href="{u_page("giai-ma")}">Giải mã</a>'
-            f'<a href="{a("#lien-he")}">Liên hệ</a>'
+            f'<a href="{u_page("art")}">Art</a><a href="{a("#lien-he")}">Liên hệ</a>'
             + ('<a href="#" id="continue-link" hidden>Đọc tiếp</a>' if home else '') + '</nav>')
 
 
@@ -168,11 +175,55 @@ def build_decode(chapters=(), info=None, placements=()):
                'three/addons/': rel + u_asset('vendor/three/examples/jsm/')}
     scripts = (f'<script>window.GM={json.dumps(gm, ensure_ascii=False)};</script>'
                f'<script type="importmap">{json.dumps({"imports": imports})}</script>'
-               f'<script type="module" src="{u_asset("giai-ma.js")}"></script>')
-    head = f'<link rel="stylesheet" href="{u_asset("giai-ma.css")}">'
+               f'<script type="module" src="{u_assetv("giai-ma.js")}"></script>')
+    head = f'<link rel="stylesheet" href="{u_assetv("giai-ma.css")}">'
     out = page(f'Giải mã — {BOOK["title"]}', body, 'gm-page gm-loading', head, scripts)
     write_page('giai-ma', u_page('giai-ma'), out)
     print('Giải mã:', len(items), 'tấm kính,', sum(count.values()), 'slide')
+
+
+ART_DIR = os.path.join(WEB, 'art_web')   # tools/make_art.py
+
+
+def build_art():
+    """Trang "Art": toàn bộ tranh trong thư mục art (lưới ảnh, bấm để xem lớn)."""
+    meta = os.path.join(ART_DIR, 'art.json')
+    if not os.path.exists(meta):
+        print('Art: chưa có art_web/art.json (chạy tools/make_art.py)')
+        return
+    items = json.load(open(meta, encoding='utf8'))['items']
+    dst = os.path.join(OUT, 'art')
+    shutil.rmtree(dst, ignore_errors=True)
+    shutil.copytree(ART_DIR, dst, ignore=shutil.ignore_patterns('art.json'))
+    base = '/art/' if TARGET == 'web' else 'art/'
+    tiles = ''.join(
+        f'<a class="art-it" href="{base}f/{it["f"]}" data-i="{k}" data-w="{it["w"]}" data-h="{it["h"]}" style="--r:{it["w"] / it["h"]:.4f}">'
+        f'<img src="{base}t/{it["f"]}" width="{it["w"]}" height="{it["h"]}" alt="Tranh {k + 1}" loading="{"eager" if k < 8 else "lazy"}" decoding="async"></a>'
+        for k, it in enumerate(items))
+    body = f'''
+<header class="bar bar-home-page solid">
+  <a class="brand" href="{u_home()}">{html.escape(BOOK['title'])}</a>
+  {site_nav()}
+</header>
+<main class="art-page-in">
+  <div class="art-head">
+    <div class="dc-kicker">{html.escape(BOOK['title'])}</div>
+    <h1>Art</h1>
+    <p class="art-lead">{len(items)} bức tranh minh hoạ 3D của truyện, theo thứ tự từ Prologue tới Hồi Kết. Bấm vào một bức để xem lớn.</p>
+  </div>
+  <div class="art-grid" id="art-grid">{tiles}</div>
+</main>
+<div class="art-lb" id="art-lb" hidden>
+  <img id="art-lb-img" alt="">
+  <button class="art-lb-b prev" id="art-prev" aria-label="Tranh trước">‹</button>
+  <button class="art-lb-b next" id="art-next" aria-label="Tranh sau">›</button>
+  <div class="art-lb-bar"><span id="art-lb-n"></span><button id="art-lb-x" aria-label="Đóng">Đóng ✕</button></div>
+</div>
+'''
+    head = f'<link rel="stylesheet" href="{u_assetv("art.css")}">'
+    out = page(f'Art — {BOOK["title"]}', body, 'art-page', head, f'<script src="{u_assetv("art.js")}" defer></script>')
+    write_page('art', u_page('art'), out)
+    print('Art:', len(items), 'tranh')
 
 
 CHARS_CFG = os.path.join(HERE, 'chars', 'characters.json')
@@ -491,7 +542,7 @@ def page(title, body, cls, extra_head='', scripts='', bare=False):
     if bare:
         return f'''<title>{html.escape(title)}</title>
 {font_links()}
-<link rel="stylesheet" href="{u_asset('style.css')}">
+<link rel="stylesheet" href="{u_assetv('style.css')}">
 {extra_head}
 <script>document.documentElement.lang = 'vi'; document.body && (document.body.className = '{cls}');</script>
 {body}
@@ -507,7 +558,7 @@ def page(title, body, cls, extra_head='', scripts='', bare=False):
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d12'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23c9b48a' font-family='serif'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
 {font_links()}
-<link rel="stylesheet" href="{u_asset('style.css')}">
+<link rel="stylesheet" href="{u_assetv('style.css')}">
 {extra_head}
 </head>
 <body class="{cls}">
@@ -749,7 +800,7 @@ def chapter_menu(cur_n):
     return (f'<div class="chap-menu" id="chap-menu" hidden><div class="cm-head"><span>Chọn chương</span>'
             f'<a href="{u_home("#muc-luc")}">Trang chủ</a></div><div class="cm-list">{"".join(rows)}</div>'
             f'<div class="cm-more"><a href="{u_page("doc-thu")}">Đọc thử 5 phút</a><a href="{u_page("nhan-vat")}">Nhân vật</a>'
-            f'<a href="{u_page("giai-ma")}">Giải mã</a>'
+            f'<a href="{u_page("giai-ma")}">Giải mã</a><a href="{u_page("art")}">Art</a>'
             f'<a href="{u_home("#lien-he")}">Liên hệ</a></div></div>')
 
 
@@ -813,7 +864,7 @@ def build_chapter(ch, prev, nxt, placements):
     style = f'<style>:root{{--ch-bg:{ch["bg"]};--accent:{ch["accent"]}}}</style>'
     style += speculation([u_ch(nxt['n']) if nxt else None, u_ch(prev['n']) if prev else None])
     out = page(f'{ch["label"]}: {ch["title"]} — {BOOK["title"]}', body, 'reader',
-               style, f'<script>window.CHAPTER={json.dumps(ch["n"])};</script><script src="{u_asset("reader.js")}" defer></script>')
+               style, f'<script>window.CHAPTER={json.dumps(ch["n"])};</script><script src="{u_assetv("reader.js")}" defer></script>')
     write_page(f'chuong/{ch["n"]}', u_ch(ch['n']), out)
     return {'words': words, 'mins': mins, 'hero': hero, 'imgs': len(imgs), 'misses': misses}
 
@@ -863,7 +914,7 @@ def build_trial(chapters, placements):
     style = f'<style>:root{{--ch-bg:{ch["bg"]};--accent:{ch["accent"]}}}</style>' + speculation([u_ch(ch['n'])])
     out = page(f'Đọc thử {TRIAL_MIN} phút — {BOOK["title"]}', body, 'reader trial', style,
                f'<script>window.CHAPTER="doc-thu";window.NO_LAST=true;window.TRIAL_MIN={TRIAL_MIN};</script>'
-               f'<script src="{u_asset("reader.js")}" defer></script>')
+               f'<script src="{u_assetv("reader.js")}" defer></script>')
     write_page('doc-thu', u_page('doc-thu'), out)
     print(f'Đọc thử: {nsp} trang đôi (trang {p0 + 1}-{cut + 1}), ~{words} chữ')
     first = next((p['html'] for p in paras if p.get('html')), '')
@@ -920,7 +971,7 @@ def build_characters(chars):
            if first['v'] == 2 else f'<link rel="preload" as="image" href="{first["base"]}s_00.webp">')
     scripts = (pre +
                f'<script>window.CHARS={json.dumps(data, ensure_ascii=False)};</script>'
-               f'<script src="{u_asset("chars.js")}" defer></script>')
+               f'<script src="{u_assetv("chars.js")}" defer></script>')
     out = page(f'Thiết kế nhân vật — {BOOK["title"]}', body, 'chars-page', '', scripts)
     write_page('nhan-vat', u_page('nhan-vat'), out)
     print('Nhân vật:', len(chars))
@@ -978,7 +1029,7 @@ def build_index(chapters, info, placements, trial=None, chars=()):
                '<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>'
                f'<script>window.CH_URL = {json.dumps(u_ch("{n}"))}; window.MODEL_URL = {json.dumps(u_model(model_file()))}; '
                f'window.MODEL_URL_M = {json.dumps(u_model(model_file(True)))};</script>'
-               f'<script src="{u_asset("home.js")}" defer></script>')
+               f'<script src="{u_assetv("home.js")}" defer></script>')
     mode = hero_mode()
     if mode in ('3d', 'boar'):
         # three.js (0.160.0) đi kèm trang trong assets/vendor — không phụ thuộc CDN bên ngoài
@@ -987,7 +1038,7 @@ def build_index(chapters, info, placements, trial=None, chars=()):
                    'three/addons/': rel + u_asset('vendor/three/examples/jsm/')}
         scripts += (f'<script type="importmap">{json.dumps({"imports": imports})}</script>'
                     f'<link rel="modulepreload" href="{imports["three"]}">'
-                    f'<script type="module" src="{u_asset("hero3d.js" if mode == "3d" else "hero-boar.js")}"></script>')
+                    f'<script type="module" src="{u_assetv("hero3d.js" if mode == "3d" else "hero-boar.js")}"></script>')
     title = BOOK['title'] if TARGET == 'artifact' else f'{BOOK["title"]} — {BOOK["subtitle"]}'
     cls = {'3d': 'home home-3d', 'boar': 'home home-boar'}.get(mode, 'home')
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf8').write(
@@ -1198,6 +1249,7 @@ def main():
     chars = characters()
     build_characters(chars)
     build_decode(chapters, info, placements)
+    build_art()
     build_index(chapters, info, placements, trial, chars)
     if TARGET != 'web':   # chỉ chép những ảnh thật sự dùng
         for f in USED:

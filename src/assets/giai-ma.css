@@ -64,3 +64,4 @@
 }
 .gm-v-hint { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: #7d766b; }
 @media (max-width: 760px) { .gm-v-hint { display: none; } }
+.gm-cap { display: none !important; }   /* tác giả: bỏ tên chương lớn dưới vòng kính (trùng với chữ trên tấm kính) */

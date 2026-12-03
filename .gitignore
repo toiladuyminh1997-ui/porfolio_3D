@@ -20,3 +20,4 @@ __pycache__/
 *.log
 # Bản dàn trang xuất từ InDesign (sách gốc, không đưa lên mạng)
 dan trang*.pdf
+art_web/

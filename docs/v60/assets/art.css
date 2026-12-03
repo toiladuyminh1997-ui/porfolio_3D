@@ -1,0 +1,30 @@
+/* Trang Art: lưới tranh + xem lớn (assets/art.js) */
+.art-page { background: #07080b; }
+.art-page-in { padding: 110px clamp(12px, 3vw, 40px) 80px; }
+.art-head { max-width: 1400px; margin: 0 auto 28px; }
+.art-head h1 { font-family: var(--deco); font-weight: 400; font-size: clamp(3rem, 7vw, 6rem); line-height: 1.15; margin: 1.4rem 0 .4rem; color: #f3ead9; }
+.art-lead { color: #b9b0a1; max-width: 40em; margin: 0; }
+/* lưới: mỗi hàng các tranh cao bằng nhau, giữ đúng tỉ lệ (không cắt) */
+.art-grid { max-width: 1800px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; --row: clamp(150px, 22vw, 300px); }
+.art-grid::after { content: ""; flex-grow: 999; }
+.art-it { flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--row)); aspect-ratio: var(--r); display: block; overflow: hidden;
+  border-radius: 6px; background: #12141a; cursor: zoom-in; position: relative; }
+.art-it img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .4s; }
+.art-it:hover img { transform: scale(1.04); }
+.art-it:focus-visible { outline: 2px solid var(--accent, #d9c49a); outline-offset: 2px; }
+@media (max-width: 700px) { .art-grid { gap: 4px; --row: 120px; } }
+
+/* xem lớn */
+.art-lb { position: fixed; inset: 0; z-index: 50; background: rgba(4,5,8,.96); display: grid; place-items: center; touch-action: pan-y; }
+.art-lb[hidden] { display: none; }
+.art-lb img { max-width: 94vw; max-height: 86vh; object-fit: contain; box-shadow: 0 30px 80px rgba(0,0,0,.6); border-radius: 4px;
+  animation: art-in .35s ease both; }
+@keyframes art-in { from { opacity: 0; transform: scale(.98); } }
+.art-lb-b { position: absolute; top: 50%; transform: translateY(-50%); font: 300 3rem/1 serif; color: #e9e1d2; background: rgba(255,255,255,.06);
+  border: 0; width: 56px; height: 84px; border-radius: 8px; cursor: pointer; }
+.art-lb-b:hover { background: rgba(255,255,255,.14); }
+.art-lb-b.prev { left: 12px; } .art-lb-b.next { right: 12px; }
+.art-lb-bar { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 18px; align-items: center;
+  color: #cfc6b6; font-size: .8rem; letter-spacing: .14em; }
+.art-lb-bar button { font: inherit; color: #e9e1d2; background: none; border: 1px solid #ffffff33; border-radius: 99px; padding: 6px 14px; cursor: pointer; }
+@media (max-width: 700px) { .art-lb-b { display: none; } .art-lb img { max-width: 100vw; max-height: 80vh; border-radius: 0; } }
