@@ -36,7 +36,7 @@ const PIVOT = new THREE.Vector3(0.0464, 0.0857, 0.1029);
    màu đèn viền trái/phải, độ sáng. ry = -π/2: mũi hướng thẳng về người xem. */
 // fade: độ rõ của con lợn (1 = rõ). Mục lục có 2 điểm (đầu + cuối) để con lợn đứng yên một chỗ suốt danh sách.
 const KEYS = [
-  { sel: '.hero',  sx: 0.52, sa: 1.12, x: 1.15, y: 0.0,  z: 1.9,  ry: -2.2,  rx: 0.0,  s: 1.12,  rimL: 0x7a5cff, rimR: 0x2ec5ff, light: 1.0, fade: 1,
+  { sel: '.hero',  face: true, sx: 0.52, sa: 1.12, x: 1.15, y: 0.0,  z: 1.9,  ry: -2.2,  rx: 0.0,  s: 1.12,  rimL: 0x7a5cff, rimR: 0x2ec5ff, light: 1.0, fade: 1,
     ph: { x: 0.3, y: -0.5, z: 1.9, s: 0.85 } },     // cận đầu, bên phải  (ph = điện thoại dọc: khoảng trống giữa tiêu đề và đoạn giới thiệu)
   { sel: '.quote', x: -1.85, y: -0.1, z: 0.2,  ry: -3.0,  rx: 0.0,  s: 0.95, rimL: 0x9b6bff, rimR: 0xff7a3c, light: 1.0, fade: 1,
     ph: { x: 0, y: 0.6, z: 0.2, s: 0.85 } },     // toàn thân nhảy, bên trái  (điện thoại: phía trên câu trích dẫn)
@@ -57,7 +57,7 @@ const SIZE = { desk: 0.8, phone: 0.7 };
 const ANIM = false;
 // con lợn là phù điêu dẹt: nhìn chéo trông như gãy -> luôn quay đúng góc của file blend (camera CAM_tranh, nhìn nghiêng 90°).
 // tools/blender_lon_dau_trang.py xoay sẵn mô hình FACE_RY = 1.943 -> quay ngược lại, cộng thêm góc từ vị trí con lợn tới camera.
-const FACE_RY = 1.943, PAINT_VIEW = true;
+const FACE_RY = 1.943;   // chỉ góc máy có face: true (đầu trang) nhìn nghiêng đúng như file; các đoạn khác xoay như cũ
 // sx: vị trí ngang theo tỉ lệ nửa bề rộng khung nhìn (0 = giữa, 1 = mép phải) — giữ đúng chỗ trên mọi tỉ lệ màn hình
 
 // độ sáng tổng thể của con lợn đầu trang (lông sáng màu + lá cam -> cần nhẹ tay hơn nhiều so với con lợn rừng đen cũ)
@@ -225,6 +225,7 @@ if (renderer) {
     for (const k of KEYS) {
       if (k.sx !== undefined) k.x = k.sx * (camZ - k.z) * tanH * asp;
       if (k.sa !== undefined) k.s = k.sa * Math.min(1, Math.sqrt(asp / 2));   // màn hẹp: nhỏ lại cho vừa khoảng trống bên phải chữ
+      if (k.face) { const x = asp < 1 && k.ph && 'x' in k.ph ? k.ph.x : k.x, z = asp < 1 && k.ph && 'z' in k.ph ? k.ph.z : k.z; k.ry = -FACE_RY - Math.atan2(x, camZ - z); }
     }
     camera.aspect = innerWidth / innerHeight;
     portrait = innerWidth < innerHeight;
@@ -262,7 +263,6 @@ if (renderer) {
       if (portrait && p === 'x' && !(KA.ph && 'x' in KA.ph)) target *= 0.35;   // điện thoại: giữ con lợn gần giữa
       cur[p] += (target - cur[p]) * damp;
     }
-    if (PAINT_VIEW) { cur.ry = -FACE_RY - Math.atan2(cur.x, camera.position.z - cur.z); cur.rx = 0; }
     // màu: chương đang rê chuột > chương đang sáng theo cuộn > màu của góc máy
     const act = actRow();
     const want = tint || (act ? actColor.set(act.dataset.accent) : null);
