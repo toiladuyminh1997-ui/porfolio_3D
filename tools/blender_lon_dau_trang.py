@@ -23,11 +23,11 @@ ROOT = r'E:\Profolio 3D\web'
 SRC = r'E:\Profolio 3D\lợn đầu trang\lợn đầu trang.blend'
 LIGHT = bool(os.environ.get('LIGHT'))
 # mỗi lần file blend đổi hình dáng -> đặt tên mới (build.py MODEL), để bản cũ trong docs/vNN giữ mô hình + HERO_CONST của nó
-NAME = os.environ.get('NAME', 'lon-dau-trang-3')
+NAME = os.environ.get('NAME', 'lon-dau-trang-4')
 OUT = os.path.join(ROOT, 'src', 'models', NAME + ('-m' if LIGHT else '') + '.glb')
 TEX = 1024 if LIGHT else 2048
 LEAF_FACES = 40000 if LIGHT else 90000
-BODY_H = 1.6          # chiều cao thân lợn sau chuẩn hoá (đơn vị three.js; con lợn cũ dài 2)
+BODY_H = float(os.environ.get('BODY_H', '1.3'))   # chiều cao thân lợn sau chuẩn hoá (three.js). 1.6 (v52-v54) to quá so với khung hình
 FACE_RY = 1.943       # xoay sẵn quanh trục đứng: tối ưu cho mọi góc máy theo cuộn (đầu trang nhìn chéo ~40°, không góc nào nghiêng 90°)
 
 
@@ -66,6 +66,23 @@ eb = body.evaluated_get(dg)
 me_body = bpy.data.meshes.new_from_object(eb, preserve_all_data_layers=True, depsgraph=dg)
 me_body.transform(body.matrix_world)
 me_body.validate()
+
+# trọng số đầu theo skin thật (xương head + jaw + 2 tai, thêm một phần cổ) -> màu đỉnh HEADW (COLOR_0) cho shader cử động đầu.
+# Trước đây shader tự ước lượng vùng đầu dọc trục cổ: nhãn cầu quay hết theo đầu nhưng da quanh hốc mắt, tai chỉ quay một phần
+# -> con ngươi trượt khỏi hốc mắt, tai méo.
+HEAD_GROUPS = {'head': 1.0, 'jaw': 1.0, 'ear.L': 1.0, 'ear.R': 1.0, 'neck': 0.35}
+gi = {g.index: g.name for g in body.vertex_groups}
+hw = np.zeros(len(me_body.vertices), np.float32)
+for v in me_body.vertices:
+    tot = sum(g.weight for g in v.groups if g.group in gi)
+    if tot > 0:
+        hw[v.index] = sum(g.weight * HEAD_GROUPS.get(gi[g.group], 0.0) for g in v.groups if g.group in gi) / tot
+for a_ in list(me_body.color_attributes):
+    me_body.color_attributes.remove(a_)
+ca = me_body.color_attributes.new('HEADW', 'FLOAT_COLOR', 'POINT')
+ca.data.foreach_set('color', np.stack([hw, hw, hw, np.ones_like(hw)], 1).ravel())
+me_body.color_attributes.active_color = ca
+print('HEADW: đỉnh đầu (>0.99)', int((hw > 0.99).sum()), '/', len(hw), ' vùng chuyển', int(((hw > 0.01) & (hw < 0.99)).sum()))
 me_leaf = leaf.data.copy()
 me_leaf.transform(leaf.matrix_world)
 
@@ -213,5 +230,6 @@ bpy.ops.export_scene.gltf(filepath=OUT, use_selection=True, export_format='GLB',
                           export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
                           export_draco_position_quantization=14, export_draco_normal_quantization=10,
                           export_draco_texcoord_quantization=12,
+                          export_draco_color_quantization=10, export_vertex_color='ACTIVE',
                           export_yup=True, export_apply=True)
 print('exported', OUT, os.path.getsize(OUT) // 1024, 'KB')

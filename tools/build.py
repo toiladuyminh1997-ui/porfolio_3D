@@ -182,7 +182,7 @@ def contact_html():
             f'<span>Trò chuyện, góp ý, hợp tác</span></div>{who}<div class="ct-list">{"".join(items)}</div>{por}</section>')
 
 
-MODEL = 'lon-dau-trang-3'   # tools/blender_lon_dau_trang.py (v54+; v53 = '-2', v52 = 'lon-dau-trang'). Mô hình cũ 'boar' giữ lại cho các phiên bản cũ trong docs/vNN
+MODEL = 'lon-dau-trang-4'   # tools/blender_lon_dau_trang.py (v55+; v54 = '-3', v53 = '-2', v52 = 'lon-dau-trang'). Mô hình cũ 'boar' giữ lại cho các phiên bản cũ trong docs/vNN
 
 
 def model_file(light=False):
