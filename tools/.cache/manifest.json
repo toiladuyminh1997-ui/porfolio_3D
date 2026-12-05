@@ -7176,12 +7176,12 @@
    "kind": "ornament",
    "files": [
     [
-     "ornament/x3359-a5c15c-480.webp",
+     "ornament/x3359-8d7c54-480.webp",
      480,
      43
     ],
     [
-     "ornament/x3359-a5c15c-900.webp",
+     "ornament/x3359-8d7c54-900.webp",
      900,
      81
     ]
@@ -7189,7 +7189,7 @@
    "avg": "#493c2d",
    "source": "pdf",
    "pageimg": [
-    "ornament/x3359-a5c15c-900.webp",
+    "ornament/x3359-8d7c54-900.webp",
     900,
     81
    ]
@@ -7277,12 +7277,12 @@
    "kind": "ornament",
    "files": [
     [
-     "ornament/x3359-a5c15c-480.webp",
+     "ornament/x3359-8d7c54-480.webp",
      480,
      43
     ],
     [
-     "ornament/x3359-a5c15c-900.webp",
+     "ornament/x3359-8d7c54-900.webp",
      900,
      81
     ]
@@ -7290,7 +7290,7 @@
    "avg": "#493c2d",
    "source": "pdf",
    "pageimg": [
-    "ornament/x3359-a5c15c-900.webp",
+    "ornament/x3359-8d7c54-900.webp",
     900,
     81
    ]
@@ -9594,12 +9594,12 @@
    "kind": "ornament",
    "files": [
     [
-     "ornament/x3359-a5c15c-480.webp",
+     "ornament/x3359-8d7c54-480.webp",
      480,
      43
     ],
     [
-     "ornament/x3359-a5c15c-900.webp",
+     "ornament/x3359-8d7c54-900.webp",
      900,
      81
     ]
@@ -9607,7 +9607,7 @@
    "avg": "#493c2d",
    "source": "pdf",
    "pageimg": [
-    "ornament/x3359-a5c15c-900.webp",
+    "ornament/x3359-8d7c54-900.webp",
     900,
     81
    ]
@@ -9682,7 +9682,7 @@
   },
   {
    "page": 64,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     687.6,
     325.0,
@@ -9699,19 +9699,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -11800,7 +11800,7 @@
   },
   {
    "page": 78,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1611.9,
     371.9,
@@ -11817,19 +11817,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -14266,7 +14266,7 @@
   },
   {
    "page": 97,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1594.7,
     347.6,
@@ -14283,19 +14283,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -16048,7 +16048,7 @@
   },
   {
    "page": 109,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1577.4,
     339.1,
@@ -16065,19 +16065,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -18153,7 +18153,7 @@
   },
   {
    "page": 124,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1577.9,
     337.1,
@@ -18170,19 +18170,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -19588,7 +19588,7 @@
   },
   {
    "page": 134,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1614.7,
     367.1,
@@ -19605,19 +19605,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -21926,7 +21926,7 @@
   },
   {
    "page": 151,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1568.8,
     310.8,
@@ -21943,19 +21943,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -22644,7 +22644,7 @@
   },
   {
    "page": 156,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1562.6,
     324.3,
@@ -22661,19 +22661,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -26902,7 +26902,7 @@
   },
   {
    "page": 188,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     696.3,
     310.8,
@@ -26919,19 +26919,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -28482,7 +28482,7 @@
   },
   {
    "page": 199,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1580.2,
     310.8,
@@ -28499,19 +28499,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -28963,7 +28963,7 @@
   },
   {
    "page": 202,
-   "xref": 3366,
+   "xref": 3369,
    "rect": [
     1603.4,
     367.1,
@@ -28980,19 +28980,19 @@
    "score": 0.0,
    "files": [
     [
-     "c2/x3366-21b8a0-480.webp",
+     "c2/x3369-fb484c-480.webp",
      480,
      595
     ],
     [
-     "c2/x3366-21b8a0-746.webp",
+     "c2/x3369-fb484c-746.webp",
      746,
      924
     ]
    ],
    "avg": "#0a0805",
    "pageimg": [
-    "page/x3366-21b8a0-480.webp",
+    "page/x3369-fb484c-480.webp",
     480,
     595
    ]
@@ -43765,24 +43765,24 @@
    "score": 0.0,
    "files": [
     [
-     "c8/x2772-4767a2-960.webp",
+     "c8/x2772-8e280f-960.webp",
      960,
      575
     ],
     [
-     "c8/x2772-4767a2-1600.webp",
+     "c8/x2772-8e280f-1600.webp",
      1600,
      959
     ],
     [
-     "c8/x2772-4767a2-2560.webp",
+     "c8/x2772-8e280f-2560.webp",
      2560,
      1534
     ]
    ],
    "avg": "#3d5469",
    "pageimg": [
-    "page/x2772-4767a2-1672.webp",
+    "page/x2772-8e280f-1672.webp",
     1672,
     1002
    ]
@@ -43874,24 +43874,24 @@
    "score": 0.0,
    "files": [
     [
-     "c8/x2780-5dcb73-960.webp",
+     "c8/x2780-aab917-960.webp",
      960,
      661
     ],
     [
-     "c8/x2780-5dcb73-1600.webp",
+     "c8/x2780-aab917-1600.webp",
      1600,
      1102
     ],
     [
-     "c8/x2780-5dcb73-2560.webp",
+     "c8/x2780-aab917-2560.webp",
      2560,
      1764
     ]
    ],
    "avg": "#3b5570",
    "pageimg": [
-    "page/x2780-5dcb73-1453.webp",
+    "page/x2780-aab917-1453.webp",
     1453,
     1001
    ]
@@ -44024,24 +44024,24 @@
    "score": 0.0,
    "files": [
     [
-     "c8/x2791-16d868-960.webp",
+     "c8/x2791-1de61e-960.webp",
      960,
      1318
     ],
     [
-     "c8/x2791-16d868-1600.webp",
+     "c8/x2791-1de61e-1600.webp",
      1600,
      2197
     ],
     [
-     "c8/x2791-16d868-1938.webp",
+     "c8/x2791-1de61e-1938.webp",
      1938,
      2661
     ]
    ],
    "avg": "#a4a9ae",
    "pageimg": [
-    "page/x2791-16d868-730.webp",
+    "page/x2791-1de61e-730.webp",
     730,
     1002
    ]
@@ -44065,24 +44065,24 @@
    "score": 0.0,
    "files": [
     [
-     "c8/x2795-82d308-960.webp",
+     "c8/x2795-215b71-960.webp",
      960,
      1318
     ],
     [
-     "c8/x2795-82d308-1600.webp",
+     "c8/x2795-215b71-1600.webp",
      1600,
      2197
     ],
     [
-     "c8/x2795-82d308-1938.webp",
+     "c8/x2795-215b71-1938.webp",
      1938,
      2661
     ]
    ],
    "avg": "#adacb5",
    "pageimg": [
-    "page/x2795-82d308-730.webp",
+    "page/x2795-215b71-730.webp",
     730,
     1002
    ]
@@ -47245,12 +47245,12 @@
    "page": 333,
    "xref": 3006,
    "rect": [
-    903.5,
+    903.7,
     -0.0,
-    1407.7,
-    623.6
+    1407.6,
+    624.7
    ],
-   "fw": 504.2,
+   "fw": 503.9,
    "chapter": 9,
    "before": "ỉ làm một bữa ăn lót dạ. Phải là một kẻ đã từng ôm ấp hy vọng tràn trề, đã đi qua khắp Cửu Giới, để rồi bị đánh gục hoàn toàn ngay trước ngưỡng cửa cuối cùng...",
    "after": "666 667 DWARF IN WONDERLAND DWARF IN WONDERLAND",
@@ -47260,26 +47260,21 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3006-fb8b2b-960.webp",
+     "c9/x3006-7a9b4e-960.webp",
      960,
-     1187
+     1190
     ],
     [
-     "c9/x3006-fb8b2b-1600.webp",
-     1600,
-     1979
-    ],
-    [
-     "c9/x3006-fb8b2b-1617.webp",
-     1617,
-     2000
+     "c9/x3006-7a9b4e-1598.webp",
+     1598,
+     1981
     ]
    ],
    "avg": "#242d2c",
    "pageimg": [
-    "page/x3006-fb8b2b-807.webp",
-    807,
-    998
+    "page/x3006-7a9b4e-806.webp",
+    806,
+    999
    ]
   },
   {
@@ -47778,12 +47773,12 @@
    "page": 337,
    "xref": 3042,
    "rect": [
-    735.9,
-    -0.0,
-    1815.4,
-    623.6
+    734.8,
+    -1.0,
+    1815.2,
+    624.6
    ],
-   "fw": 1079.5,
+   "fw": 1080.4,
    "chapter": 9,
    "before": "hau bung nở dày đặc trên da thịt cậu như một lớp băng tuyết chết chóc, xuyên qua cả những thớ vải áo dày cộp, bò lan lên tận cổ họng, cằm và hai bên thái dương.",
    "after": "674 DWARF IN WONDERLAND DWARF IN WONDERLAND 675",
@@ -47793,26 +47788,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3042-98b80b-960.webp",
+     "c9/x3042-0f0de4-960.webp",
      960,
-     555
+     556
     ],
     [
-     "c9/x3042-98b80b-1600.webp",
+     "c9/x3042-0f0de4-1600.webp",
      1600,
-     924
+     927
     ],
     [
-     "c9/x3042-98b80b-2560.webp",
+     "c9/x3042-0f0de4-2560.webp",
      2560,
-     1479
+     1483
     ]
    ],
-   "avg": "#1d201d",
+   "avg": "#1e211d",
    "pageimg": [
-    "page/x3042-98b80b-1727.webp",
-    1727,
-    998
+    "page/x3042-0f0de4-1729.webp",
+    1729,
+    1001
    ]
   },
   {
@@ -48748,12 +48743,12 @@
    "page": 344,
    "xref": 3103,
    "rect": [
+    -1.1,
     -1.2,
-    -0.0,
-    454.7,
-    624.8
+    454.6,
+    624.7
    ],
-   "fw": 455.9,
+   "fw": 455.7,
    "chapter": 9,
    "before": "ạm tới suốt hành trình qua Cửu Giới. Nó là ngọn lửa của người thợ rèn biết rõ giá trị của từng giọt mồ hôi, từng vết chai sần và từng nhát búa mình giáng xuống.",
    "after": "DWARF IN WONDERLAND 689 DWARF IN WONDERLAND 688",
@@ -48763,38 +48758,38 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3103-087a5b-960.webp",
+     "c9/x3103-a1b895-960.webp",
      960,
-     1316
+     1319
     ],
     [
-     "c9/x3103-087a5b-1600.webp",
+     "c9/x3103-a1b895-1600.webp",
      1600,
-     2193
+     2198
     ],
     [
-     "c9/x3103-087a5b-1902.webp",
-     1902,
-     2607
+     "c9/x3103-a1b895-1836.webp",
+     1836,
+     2522
     ]
    ],
-   "avg": "#383837",
+   "avg": "#3b3b39",
    "pageimg": [
-    "page/x3103-087a5b-729.webp",
+    "page/x3103-a1b895-729.webp",
     729,
-    999
+    1001
    ]
   },
   {
    "page": 344,
    "xref": 3107,
    "rect": [
-    906.0,
-    -0.0,
-    1815.3,
-    623.6
+    906.1,
+    -0.9,
+    1815.2,
+    624.8
    ],
-   "fw": 909.2,
+   "fw": 909.1,
    "chapter": 9,
    "before": "ạm tới suốt hành trình qua Cửu Giới. Nó là ngọn lửa của người thợ rèn biết rõ giá trị của từng giọt mồ hôi, từng vết chai sần và từng nhát búa mình giáng xuống.",
    "after": "DWARF IN WONDERLAND 689 DWARF IN WONDERLAND 688",
@@ -48804,26 +48799,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3107-8f40b1-960.webp",
+     "c9/x3107-b2827d-960.webp",
      960,
-     658
+     661
     ],
     [
-     "c9/x3107-8f40b1-1600.webp",
+     "c9/x3107-b2827d-1600.webp",
      1600,
-     1097
+     1101
     ],
     [
-     "c9/x3107-8f40b1-2560.webp",
+     "c9/x3107-b2827d-2560.webp",
      2560,
-     1756
+     1762
     ]
    ],
-   "avg": "#2b3033",
+   "avg": "#2c3033",
    "pageimg": [
-    "page/x3107-8f40b1-1455.webp",
+    "page/x3107-b2827d-1455.webp",
     1455,
-    998
+    1001
    ]
   },
   {
@@ -49008,11 +49003,11 @@
    "xref": 3119,
    "rect": [
     -1.2,
-    -0.0,
-    1035.9,
-    623.6
+    -1.3,
+    1035.8,
+    624.9
    ],
-   "fw": 1037.1,
+   "fw": 1037.0,
    "chapter": 9,
    "before": "NGUYỄN DUY MINH NGUYỄN DUY MINH",
    "after": "Luồng nhiệt rực rỡ khởi nguồn từ nơi trái tim đang đập mạnh mẽ như nhịp búa trên đe, cuộn trào dọc theo sống lưng, tràn qua khung xương sườn và lan tỏa khắp từn",
@@ -49022,26 +49017,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3119-473f8e-960.webp",
+     "c9/x3119-04a9d9-960.webp",
      960,
-     577
+     580
     ],
     [
-     "c9/x3119-473f8e-1600.webp",
+     "c9/x3119-04a9d9-1600.webp",
      1600,
-     962
+     966
     ],
     [
-     "c9/x3119-473f8e-2560.webp",
+     "c9/x3119-04a9d9-2560.webp",
      2560,
-     1539
+     1546
     ]
    ],
-   "avg": "#3c5158",
+   "avg": "#3c5058",
    "pageimg": [
-    "page/x3119-473f8e-1659.webp",
+    "page/x3119-04a9d9-1659.webp",
     1659,
-    998
+    1002
    ]
   },
   {
@@ -49146,9 +49141,9 @@
    "xref": 3126,
    "rect": [
     741.5,
-    -0.0,
+    -1.3,
     1815.4,
-    623.6
+    624.9
    ],
    "fw": 1073.9,
    "chapter": 9,
@@ -49160,26 +49155,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3126-0aac81-960.webp",
+     "c9/x3126-4963b5-960.webp",
      960,
-     557
+     560
     ],
     [
-     "c9/x3126-0aac81-1600.webp",
+     "c9/x3126-4963b5-1600.webp",
      1600,
-     929
+     933
     ],
     [
-     "c9/x3126-0aac81-2560.webp",
+     "c9/x3126-4963b5-2560.webp",
      2560,
-     1487
+     1493
     ]
    ],
-   "avg": "#785c60",
+   "avg": "#795d60",
    "pageimg": [
-    "page/x3126-0aac81-1718.webp",
+    "page/x3126-4963b5-1718.webp",
     1718,
-    998
+    1002
    ]
   },
   {
@@ -49257,7 +49252,7 @@
     -1.0,
     -1.1,
     1060.1,
-    623.6
+    624.9
    ],
    "fw": 1061.1,
    "chapter": 9,
@@ -49269,26 +49264,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3133-58e016-960.webp",
+     "c9/x3133-79c54c-960.webp",
      960,
-     565
+     566
     ],
     [
-     "c9/x3133-58e016-1600.webp",
+     "c9/x3133-79c54c-1600.webp",
      1600,
-     942
+     944
     ],
     [
-     "c9/x3133-58e016-2475.webp",
+     "c9/x3133-79c54c-2475.webp",
      2475,
-     1457
+     1460
     ]
    ],
    "avg": "#79513e",
    "pageimg": [
-    "page/x3133-58e016-1698.webp",
+    "page/x3133-79c54c-1698.webp",
     1698,
-    1000
+    1002
    ]
   },
   {
@@ -49431,12 +49426,12 @@
    "page": 349,
    "xref": 3140,
    "rect": [
-    741.5,
-    -0.0,
-    1815.4,
-    623.6
+    741.6,
+    -1.0,
+    1815.2,
+    624.6
    ],
-   "fw": 1073.9,
+   "fw": 1073.6,
    "chapter": 9,
    "before": "i cụp đuôi bỏ chạy thục mạng vào rừng sâu. Hai con quạ đen trên cành cây cũng hoảng sợ vỗ cánh loạn xạ, gào lên thất thanh rồi bay vút lên bầu trời đêm mất hút.",
    "after": "698 699 DWARF IN WONDERLAND DWARF IN WONDERLAND",
@@ -49446,26 +49441,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3140-d14ffb-960.webp",
+     "c9/x3140-5abf32-960.webp",
      960,
-     557
+     559
     ],
     [
-     "c9/x3140-d14ffb-1600.webp",
+     "c9/x3140-5abf32-1600.webp",
      1600,
-     929
+     932
     ],
     [
-     "c9/x3140-d14ffb-2560.webp",
+     "c9/x3140-5abf32-2560.webp",
      2560,
-     1487
+     1492
     ]
    ],
-   "avg": "#65514a",
+   "avg": "#66514a",
    "pageimg": [
-    "page/x3140-d14ffb-1718.webp",
+    "page/x3140-5abf32-1718.webp",
     1718,
-    998
+    1001
    ]
   },
   {
@@ -49922,12 +49917,12 @@
    "page": 353,
    "xref": 3175,
    "rect": [
-    788.8,
-    -0.0,
-    1815.5,
-    623.6
+    788.7,
+    -1.6,
+    1815.3,
+    625.2
    ],
-   "fw": 1026.7,
+   "fw": 1026.5,
    "chapter": 9,
    "before": "n chúng thật lâu, ánh mắt không còn sự né tránh hay hổ thẹn, mà chỉ còn sự điềm tĩnh của một người vừa thấu hiểu trọn vẹn từng vết sẹo trên chính linh hồn mình.",
    "after": "706 DWARF IN WONDERLAND DWARF IN WONDERLAND 707",
@@ -49937,26 +49932,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3175-6598b5-960.webp",
+     "c9/x3175-32e7e8-960.webp",
      960,
-     583
+     586
     ],
     [
-     "c9/x3175-6598b5-1600.webp",
+     "c9/x3175-32e7e8-1600.webp",
      1600,
-     972
+     977
     ],
     [
-     "c9/x3175-6598b5-1778.webp",
-     1778,
-     1080
+     "c9/x3175-32e7e8-1746.webp",
+     1746,
+     1066
     ]
    ],
-   "avg": "#1d1b18",
+   "avg": "#1e1b19",
    "pageimg": [
-    "page/x3175-6598b5-1643.webp",
-    1643,
-    998
+    "page/x3175-32e7e8-1642.webp",
+    1642,
+    1003
    ]
   },
   {
@@ -50634,12 +50629,12 @@
    "page": 358,
    "xref": 3219,
    "rect": [
-    -1.1,
-    -0.0,
+    -1.2,
+    -1.3,
     1021.5,
-    624.9
+    624.7
    ],
-   "fw": 1022.6,
+   "fw": 1022.7,
    "chapter": 9,
    "before": "NGUYỄN DUY MINH NGUYỄN DUY MINH",
    "after": "Modir cúi xuống nhìn những vết nấm trắng xám còn sót lại trên cẳng tay trái của mình. Giờ đây chúng chỉ còn là những dấu vết mờ nhạt, bình yên như những đường v",
@@ -50649,26 +50644,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3219-f26f1e-960.webp",
+     "c9/x3219-b0a2f6-960.webp",
      960,
-     587
+     588
     ],
     [
-     "c9/x3219-f26f1e-1600.webp",
+     "c9/x3219-b0a2f6-1600.webp",
      1600,
-     978
+     979
     ],
     [
-     "c9/x3219-f26f1e-2560.webp",
+     "c9/x3219-b0a2f6-2560.webp",
      2560,
-     1564
+     1567
     ]
    ],
-   "avg": "#35455a",
+   "avg": "#344458",
    "pageimg": [
-    "page/x3219-f26f1e-1636.webp",
+    "page/x3219-b0a2f6-1636.webp",
     1636,
-    1000
+    1001
    ]
   },
   {
@@ -50778,11 +50773,11 @@
    "xref": 3230,
    "rect": [
     792.6,
-    -0.0,
-    1815.2,
-    624.9
+    -1.2,
+    1815.3,
+    624.7
    ],
-   "fw": 1022.6,
+   "fw": 1022.7,
    "chapter": 9,
    "before": "ậu đang dồn toàn bộ linh hồn của mình để tạo nên một tuyệt tác cơ học: một chiếc máy mutoscope quay tay có thể lưu giữ và tái hiện lại sự chuyển động của ký ức.",
    "after": "718 DWARF IN WONDERLAND DWARF IN WONDERLAND 719",
@@ -50792,26 +50787,26 @@
    "score": 0.0,
    "files": [
     [
-     "c9/x3230-c1ce47-960.webp",
+     "c9/x3230-ae0393-960.webp",
      960,
-     587
+     588
     ],
     [
-     "c9/x3230-c1ce47-1600.webp",
+     "c9/x3230-ae0393-1600.webp",
      1600,
-     978
+     979
     ],
     [
-     "c9/x3230-c1ce47-2560.webp",
+     "c9/x3230-ae0393-2560.webp",
      2560,
-     1564
+     1567
     ]
    ],
-   "avg": "#35414e",
+   "avg": "#343f4c",
    "pageimg": [
-    "page/x3230-c1ce47-1636.webp",
+    "page/x3230-ae0393-1636.webp",
     1636,
-    1000
+    1001
    ]
   },
   {
